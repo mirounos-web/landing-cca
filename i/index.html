@@ -2,39 +2,56 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Inscripción · Instituto Técnico CCA</title>
 <meta name="description" content="Llena tus datos en 1 minuto y asegura tu cupo.">
 <meta property="og:title" content="📝 Inscripción · Instituto Técnico CCA">
 <meta property="og:description" content="Llena tus datos en 1 minuto y asegura tu cupo.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#2D4E89">
 <style>
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#EEF2F8;color:#1B2433;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:16px;box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#EEF2F8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1B2433}
+  #marco{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:transparent}
+  #espera{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;box-sizing:border-box}
+  #espera p{margin:6px 0}
   a{color:#2D4E89;font-weight:700}
 </style>
 </head>
 <body>
-<div>
-  <p style="font-size:44px;margin:0">📝</p>
-  <p>Abriendo el formulario de inscripción…</p>
-  <p><a id="ir" href="https://script.google.com/macros/s/AKfycbzvVTtbBcZL9ROmPY4CnPz6J_wIm0cJZbmjr9wdtDhyfYz5Z_FbF3kUq01XORqfQORUJQ/exec?vista=inscripcion">Toca aquí si no se abre</a></p>
+<div id="espera">
+  <div>
+    <p style="font-size:44px">📝</p>
+    <p id="titulo">Abriendo el formulario de inscripción…</p>
+    <p style="font-size:14px;color:#55627A">Si no aparece en unos segundos, <a id="ir" href="#">toca aquí</a>.</p>
+  </div>
 </div>
+<iframe id="marco" title="Formulario de inscripción" allow="clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
 <script>
-/* Enlace corto de inscripción del Instituto CCA (12/11/2026).
-   /i/?c=<código del curso>&a=<código del asesor>&s=p (Potosí) → abre el formulario del CRM con el curso ya elegido. */
+/* Enlace corto de inscripción del Instituto CCA.
+   12/11/2026: /i/?c=<código del curso>&a=<asesor>&s=p (Potosí).
+   01/12/2026: /i/?n=<nombre del curso>&d=<datos a pedir: c carnet, n nacimiento, e correo, p profesión>&a=<asesor>&s=p
+   El formulario del CRM se muestra DENTRO de esta página (iframe): así funciona en cualquier celular, porque Android
+   ya no intenta abrir script.google.com con la app de Google Drive. */
 (function () {
   var BASE = 'https://script.google.com/macros/s/AKfycbzvVTtbBcZL9ROmPY4CnPz6J_wIm0cJZbmjr9wdtDhyfYz5Z_FbF3kUq01XORqfQORUJQ/exec';
   var q = new URLSearchParams(location.search), p = new URLSearchParams();
   p.set('vista', 'inscripcion');
   p.set('s', /^p/i.test(q.get('s') || '') ? 'potosi' : 'sucre');
+  var n = (q.get('n') || '').replace(/[<>"]/g, '').slice(0, 150);
   var c = (q.get('c') || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6);
-  if (c) p.set('curso', c);
+  if (n) p.set('curso', n); else if (c) p.set('curso', c);
+  var d = q.get('d');
+  if (d !== null) p.set('d', d.replace(/[^cnep-]/g, '').slice(0, 4) || '-');
   var a = (q.get('a') || '').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 8);
   if (a) p.set('a', a);
+  ['pago', 'visita'].forEach(function (k) { if (q.get(k)) p.set(k, q.get(k).slice(0, 20)); });
   p.set('o', (q.get('o') || 'whatsapp').replace(/[^a-z]/gi, '').slice(0, 15));
   var url = BASE + '?' + p.toString();
+  if (n) { document.title = 'Inscripción · ' + n + ' · Instituto CCA'; document.getElementById('titulo').textContent = 'Abriendo tu inscripción a ' + n + '…'; }
   document.getElementById('ir').href = url;
-  location.replace(url);
+  var marco = document.getElementById('marco');
+  marco.onload = function () { document.getElementById('espera').style.display = 'none'; };
+  marco.src = url;
 })();
 </script>
 </body>
