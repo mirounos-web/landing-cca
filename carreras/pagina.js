@@ -94,16 +94,16 @@
   }
   // asesor del enlace (?a=CODIGO): primero el de la lista de Sofía; si el CRM tiene un número propio, manda el del CRM
   window.addEventListener('load', function () { const c = window.SofiaCCA && window.SofiaCCA.contacto; if (c && c.numero && !contacto.nombre) ponerAsesor(c.numero, c.nombre); });
-  const cb = 'carrerasCB_' + Date.now(), s = document.createElement('script');
-  window[cb] = function (r) {
-    s.remove(); if (!r || !r.ok) return;
+  // sin cookies: con varias cuentas de Google abiertas, el CRM no respondía
+  fetch(URL_CRM + '?accion=catalogo&sede=SUCRE' + (COD ? '&a=' + COD : '') + '&callback=c', { credentials: 'omit' }).then(function (x) { return x.text(); }).then(function (t) {
+    const r = JSON.parse(t.slice(t.indexOf('(') + 1, t.lastIndexOf(')')));
+    if (!r || !r.ok) return;
     const f = (r.inversion || []).filter(function (x) { return /carrera/i.test(x.tipo) && x.mensual; });
     if (f.length) pintarPrecio(f[0]);
     if (COD && r.contacto && r.contacto.propio && /^[67]\d{7}$/.test(String(r.contacto.numero))) {
       ponerAsesor(String(r.contacto.numero), String(r.asesor || '').split(' ')[0]);
     }
-  };
-  s.src = URL_CRM + '?accion=catalogo&sede=SUCRE' + (COD ? '&a=' + COD : '') + '&callback=' + cb; document.head.appendChild(s);
+  }).catch(function () { /* quedan los precios de INVERSION */ });
 
   /* ---- WhatsApp y formulario (llega a LEADS del CRM con el asesor del enlace) ---- */
   function abrirWhatsApp(nombre) {
@@ -133,14 +133,29 @@
     const c = CARRERAS.find(function (x) { return x.nombre === $('#mCurso').value; }), bth = $('#mBth').checked;
     if (c !== actual) elegir(c.id);
     const datos = { nombreCompleto: nombre, celular: cel, correo: '', curso: c.nombre, comentario: 'Landing Carreras 2027 · Turno: ' + $('#mTurno').value + (bth ? ' · Es BTH: quiere convalidar' : ''), asesor: '', a: COD, sede: 'sucre' };
-    const b = $('#btnEnviarModal'); b.disabled = true; b.textContent = 'Enviando…'; av.hidden = true;
-    (EN_PRUEBA ? Promise.resolve(console.log('PRUEBA lead', JSON.stringify(datos))) : fetch(URL_BACKEND_LEADS + '?accion=registrarLead&datos=' + encodeURIComponent(JSON.stringify(datos)), { mode: 'no-cors', credentials: 'omit', keepalive: true })).then(function () {
-      const ins = '../i/?n=' + encodeURIComponent(c.nombre) + (COD ? '&a=' + COD : '') + '&o=landing';
-      $('#contenidoModal').innerHTML = '<h2 id="tModal">Recibimos tus datos, ' + esc(nombre.split(' ')[0]) + '</h2><p class="sub">' + (contacto.nombre ? esc(contacto.nombre) : 'Un asesor') + ' te escribe por WhatsApp sobre ' + c.nombre + '. Si quieres ganar tiempo, completa tu inscripción ahora.</p>' +
-        '<a class="btn btn-sol" href="' + ins + '" target="_blank" rel="noopener">Completar mi inscripción</a><button class="btn btn-wa" id="okWa">Escribir por WhatsApp</button>';
-      $('#okWa').onclick = function () { abrirWhatsApp(nombre); };
-    }).catch(function () { b.disabled = false; b.textContent = 'Enviar mis datos'; av.textContent = 'No se pudo enviar. Revisa tu internet e inténtalo otra vez, o escríbenos por WhatsApp.'; av.hidden = false; });
+    if (navigator.onLine === false) return falla('No tienes internet. Conéctate e inténtalo otra vez, o escríbenos por WhatsApp.', '#btnEnviarModal');
+    // El CRM tarda varios segundos en guardar: se confirma al instante y el envío sigue por detrás
+    const ins = '../i/?n=' + encodeURIComponent(c.nombre) + (COD ? '&a=' + COD : '') + '&o=landing';
+    $('#contenidoModal').innerHTML = '<h2 id="tModal">Gracias, ' + esc(nombre.split(' ')[0]) + '</h2><p class="sub">' + (contacto.nombre ? esc(contacto.nombre) : 'Un asesor') + ' te escribe por WhatsApp sobre ' + c.nombre + '. Si quieres ganar tiempo, completa tu inscripción ahora.</p>' +
+      '<p class="error" id="avisoEnvio" role="alert" hidden></p><button class="btn btn-sol" id="okIns">Completar mi inscripción</button><button class="btn btn-wa" id="okWa">Escribir por WhatsApp</button>';
+    $('#okWa').onclick = function () { abrirWhatsApp(nombre); };
+    $('#okIns').onclick = abrirInscripcion;
+    $('#okIns').focus();
+    $('#marcoIns').src = ins;   // se va cargando mientras el cliente lee
+    mandarLead(datos, 0);
   }
+  /* Reintenta 2 veces; el CRM no duplica un celular recién registrado */
+  function mandarLead(datos, intento) {
+    (EN_PRUEBA ? Promise.resolve(console.log('PRUEBA lead', JSON.stringify(datos))) : fetch(URL_BACKEND_LEADS + '?accion=registrarLead&datos=' + encodeURIComponent(JSON.stringify(datos)), { mode: 'no-cors', credentials: 'omit', keepalive: true })).catch(function () {
+      if (intento < 2) return setTimeout(function () { mandarLead(datos, intento + 1); }, 3000 * (intento + 1));
+      const av = $('#avisoEnvio'); if (av) { av.textContent = 'Tu internet falló y tus datos no llegaron. Escríbenos por WhatsApp para atenderte.'; av.hidden = false; }
+      window.addEventListener('online', function () { mandarLead(datos, 0); }, { once: true });
+    });
+  }
+  function abrirInscripcion() { cerrarModal(); $('#inscripcion').hidden = $('#inscripcion').inert = false; document.documentElement.style.overflow = 'hidden'; $('#cerrarIns').focus(); }
+  function cerrarInscripcion() { $('#inscripcion').hidden = $('#inscripcion').inert = true; document.documentElement.style.overflow = ''; }
+  $('#cerrarIns').onclick = cerrarInscripcion;
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#inscripcion').hidden) cerrarInscripcion(); });
   document.addEventListener('click', function (e) {
     const i = e.target.closest('[data-inscribir]'); if (i) abrirModal(i.hasAttribute('data-bth'));
     if (e.target.closest('[data-wa]')) abrirWhatsApp();
