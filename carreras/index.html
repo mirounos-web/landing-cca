@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carreras 2027 · Instituto Técnico CCA · Sucre</title>
+<meta name="description" content="Estudia una carrera de 3 años en Sucre: Administración de Empresas, Contaduría General, Mercadotecnia, Secretariado Ejecutivo o Sistemas Informáticos. Ingreso libre, sin examen.">
+<meta property="og:title" content="Elige tu carrera y titúlate en 3 años · Instituto Técnico CCA">
+<meta property="og:description" content="Cinco carreras en Sucre. Ingreso libre, sin examen. Clases desde febrero de 2027.">
+<meta property="og:image" content="https://mirounos-web.github.io/landing-cca/carreras/img/compartir.jpg">
+<meta name="theme-color" content="#1D2150">
+<link rel="icon" href="img/cca-color.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css?v=20261214f">
+</head>
+<body>
+<header><div class="w">
+  <a href="#inicio" aria-label="Inicio"><img src="img/cca-blanco.webp" alt="Instituto Técnico CCA" width="85" height="46"></a>
+  <nav aria-label="Secciones"><a href="#carrera">Carrera</a><a href="#test">Test</a><a href="#egreso">Tu título</a><a href="#inversion">Inversión</a><a href="#preguntas">Preguntas</a></nav>
+  <button class="btn btn-sol" data-inscribir>Inscribirme</button>
+</div></header>
+
+<main>
+<section class="patio portada" id="inicio"><div class="w">
+  <div class="intro">
+    <h1><span>Elige tu carrera.</span> <span class="s">Titúlate en 3 años.</span></h1>
+    <p>Ingreso libre, sin examen. Las clases empiezan en febrero de 2027 en Sucre, en turnos de mañana, tarde y noche.<span class="asesor" id="asesor" hidden></span></p>
+  </div>
+  <div class="arcada" id="cursos" role="group" aria-label="Elige una carrera"></div>
+</div></section>
+
+<section class="ficha" id="carrera"><div class="w">
+  <div class="tx">
+    <h2 id="fNombre"></h2>
+    <p class="frase" id="fFrase"></p><p class="sobre" id="fSobre"></p>
+    <div class="acc"><button class="btn btn-noche" data-inscribir>Inscribirme a esta carrera</button><button class="btn btn-borde" id="fSofia">Preguntar a Sofía</button></div>
+  </div>
+  <div class="retrato"><img class="e" id="fEscudo" alt="" width="104" height="104"><img class="p" id="fFoto" alt="" width="820" height="660"></div>
+</div></section>
+
+<section class="ruta"><div class="w">
+  <h2>Cada año subes un cargo</h2>
+  <p class="lead">No esperas al final para tener algo en la mano. Cada año terminas con un cargo certificado que ya puedes poner en tu hoja de vida.</p>
+  <ol class="gradas" id="gradas"></ol>
+  <div class="malla">
+    <img class="foto" id="mFoto" alt="" loading="lazy">
+    <div>
+      <h3 id="mTitulo"></h3>
+      <div class="pest" role="tablist" aria-label="Año" id="pest"></div>
+      <ul class="materias" id="materias" role="tabpanel" aria-labelledby="pest0"></ul>
+      <div class="dos"><div><h4>Lo que vas a dominar</h4><ul id="mHab"></ul></div><div><h4>Cursos que complementan tu carrera</h4><ul id="mExtra"></ul></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="patio test" id="test"><div class="w">
+  <div><h2>¿No sabes cuál va contigo?</h2><p>Responde cuatro preguntas rápidas y te decimos qué carrera se parece más a ti.</p></div>
+  <div class="caja-test" id="cajaTest" aria-live="polite"></div>
+</div></section>
+
+<section class="egreso" id="egreso"><div class="w">
+  <div class="arco"><img src="img/graduada.webp" alt="Graduada del Instituto CCA con toga y birrete" loading="lazy" width="570" height="490"></div>
+  <div>
+    <h2>Sales con tu currículum listo para trabajar</h2>
+    <dl>
+      <div><dt>Título en Provisión Nacional</dt><dd>Con Resolución Ministerial 0900/2022, válido en toda Bolivia.</dd></div>
+      <div><dt>Tres cargos certificados</dt><dd>Asistente, Analista y Coordinador, uno por año.</dd></div>
+      <div><dt>Certificado de trabajo</dt><dd>Por tu experiencia laboral durante la carrera.</dd></div>
+      <div><dt>Diplomado internacional</dt><dd>Apostillado por la UPI de Panamá.</dd></div>
+      <div><dt>Microcredenciales</dt><dd>De tu carrera y de los pilares CCA: tecnología, emprendimiento, liderazgo, idiomas y responsabilidad social.</dd></div>
+      <div><dt>Camino a la licenciatura</dt><dd>Puedes continuar con la UPI de Panamá y otras universidades en convenio.</dd></div>
+    </dl>
+  </div>
+</div></section>
+
+<section class="bth"><div class="w">
+  <h2>¿Saliste con BTH? Entras directo a 2.º año</h2>
+  <p>Lo que aprendiste en el colegio vale. La convalidación de tus notas es 100 % gratuita: solo trae tu certificado de Bachiller Técnico Humanístico.</p>
+  <button class="btn btn-noche" data-inscribir data-bth>Quiero convalidar mi BTH</button>
+</div></section>
+
+<section class="pagar" id="inversion"><div class="w">
+  <div>
+    <h2>Cuánto cuesta estudiar</h2>
+    <div class="precio" id="precio"></div>
+  </div>
+  <div>
+    <h2>Cómo te inscribes</h2>
+    <ol class="pasos">
+      <li><b>Déjanos tus datos</b><span>Te escribe un asesor por WhatsApp y resuelve tus dudas.</span></li>
+      <li><b>Junta tus documentos</b><span>Título de bachiller, carnet de identidad y certificado de nacimiento, en fotocopia simple y dentro de un folder. Si eres BTH, suma tu certificado de BTH.</span></li>
+      <li><b>Asegura tu lugar</b><span>Paga con QR desde tu celular o en nuestras oficinas y envía la foto de tu comprobante.</span></li>
+    </ol>
+    <button class="btn btn-sol" data-inscribir>Dejar mis datos</button>
+  </div>
+</div></section>
+
+<section class="saber" id="preguntas"><div class="w">
+  <div>
+    <h2>Lo que más nos preguntan</h2>
+    <div class="faq">
+      <details open><summary>¿Tengo que dar examen de ingreso?</summary><p>No. El ingreso es libre. Las primeras cuatro semanas son de nivelación, para que todos empiecen con la misma base.</p></details>
+      <details><summary>Trabajo. ¿Puedo estudiar igual?</summary><p>Sí. Hay turnos de mañana, tarde y noche. Tu asesor te confirma los horarios disponibles de la carrera que elijas.</p></details>
+      <details><summary>Salí del colegio hace años. ¿Puedo entrar?</summary><p>Claro. Solo necesitas tu título de bachiller. La nivelación del inicio te ayuda a retomar el ritmo.</p></details>
+      <details><summary>¿Las clases son prácticas?</summary><p>Sí: 70 % práctica y 30 % teoría, con docentes especialistas, laboratorios y clínicas de cada carrera.</p></details>
+      <details><summary>¿Cuándo gano experiencia laboral?</summary><p>Desde 2.º año haces una pasantía y en 3.º tu práctica laboral. También participas en un encuentro con empleadores.</p></details>
+      <details><summary>¿Qué respaldo tiene el instituto?</summary><p>Más de 45.000 egresados en 30 años, Resolución Ministerial 0900/2022 y gestión de calidad certificada ISO 21001:2018 por TÜV Rheinland.</p></details>
+    </div>
+  </div>
+  <div class="sede">
+    <h2>Visítanos en Sucre</h2>
+    <dl>
+      <div><dt>Dirección</dt><dd>Calle Calvo N.º 18, casi esquina España</dd></div>
+      <div><dt>Lunes a viernes</dt><dd>08:00 a 12:00 y 14:30 a 21:00</dd></div>
+      <div><dt>Sábados</dt><dd>08:00 a 12:30 y 15:00 a 18:30</dd></div>
+    </dl>
+    <a class="btn" href="https://maps.app.goo.gl/XkKYShbgqZe4E7B2A" target="_blank" rel="noopener">Ver en el mapa</a>
+  </div>
+</div></section>
+
+<section class="cierre"><div class="w">
+  <h2>En tres años puedes tener tu título. Empieza en febrero.</h2>
+  <p>Cuéntanos qué carrera te interesa y un asesor de Sucre te acompaña hasta tu primer día de clases.</p>
+  <div class="acc"><button class="btn btn-sol" data-inscribir>Inscribirme</button><button class="btn btn-wa" data-wa>Escribir por WhatsApp</button></div>
+</div></section>
+</main>
+
+<footer><div class="w"><img src="img/cca-blanco.webp" alt="" width="108" height="58"><p>Instituto Técnico CCA, Corporación Cibernética Americana SRL. Cumpliendo sueños profesionales en Sucre desde 1996.</p></div></footer>
+
+<div class="barra"><button class="btn btn-sol" data-inscribir>Inscribirme</button><button class="btn btn-wa" data-wa>WhatsApp</button></div>
+
+<div class="fondo-modal" id="fondoModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="tModal"><button class="cerrar" id="cerrarModal" aria-label="Cerrar">✕</button><div id="contenidoModal"></div></div></div>
+
+<script src="datos-carreras.js?v=20261214f"></script>
+<script src="pagina.js?v=20261214f"></script>
+<script>
+  window.CCA_AVATAR = { mejorarPagina: false, tinta: '#004C8C', tinta2: '#1D2150', sello: '#FFCF00', abajo: 24, abajoMovil: 88, segundosInvitacion: innerWidth < 700 ? 25 : 10, imgPromoWA: '', cargo: 'Asesora virtual de carreras · CCA Sucre' };
+  window.CCA_ASESORES_EXTRA = [{ cod: 'DFGE', n: 'Dayana Felicidad Gomez Espino', eq: 'Delta', rol: 'Asesora', g: 'a', cel: '69005881' }];   // asesores nuevos de Sucre
+  if (EN_PRUEBA) window.CCA_AVATAR.urlVisitas = '';
+</script>
+<script src="avatar-sofia-carreras.js?v=20261214f"></script>
+</body>
+</html>
