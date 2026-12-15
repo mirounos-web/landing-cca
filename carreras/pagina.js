@@ -28,7 +28,14 @@
     }).join('');
     $('#mFoto').src = 'img/foto-' + c.id + '.webp';
     $('#mTitulo').textContent = 'Materias de ' + c.nombre;
-    $('#mHab').innerHTML = c.habilidades.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+    const f = INFO[c.id], par = function (x) { return '<p>' + x + '</p>'; }, ic = function (n) { return '<span class="ico" style="--n:' + ICONO[n] + '" aria-hidden="true"></span>'; };
+    $('#cTitulo').textContent = 'Conoce la carrera de ' + c.nombre;
+    $('#cIntro').innerHTML = f.i.slice(0, 2).map(par).join('') + '<details><summary>Seguir leyendo</summary>' + f.i.slice(2).map(par).join('') + '</details>';
+    $('#cObj').innerHTML = f.o.map(par).join('');
+    $('#cPub').innerHTML = f.p.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+    $('#pGancho').textContent = f.g; $('#pTexto').textContent = f.pp;
+    $('#pHab').innerHTML = f.h.map(function (x) { return '<li>' + ic(x[0]) + '<div><h3>' + x[1] + '</h3><p>' + x[2] + '</p></div></li>'; }).join('');
+    $('#vLista').innerHTML = (VALOR[c.id] || VALOR.base).map(function (k) { const v = VALOR_BASE[k]; return '<li><span class="med" style="--n:' + v[0] + '" aria-hidden="true"></span><h3>' + v[1] + '</h3><p>' + v[2] + '</p></li>'; }).join('');
     $('#mExtra').innerHTML = c.extra.map(function (x) { return '<li>' + x + '</li>'; }).join('');
     anio(0);
     if (bajar) {
@@ -73,11 +80,11 @@
 
   /* ---- inversión: viene de INVERSION SUCRE del CRM ---- */
   function pintarPrecio(f) {
-    const num = function (x) { return String(x || '').replace(/[^\d.]/g, ''); }, men = num(f.mensual), reg = num(f.regMensual), ins = num(f.inscripcion), cuo = num(f.cuotas), con = num(f.contado);
+    const num = function (x) { return String(x || '').replace(/[^\d.]/g, ''); }, men = num(f.mensual), reg = num(f.regMensual), ins = num(f.inscripcion), cuo = num(f.cuotas), con = num(f.contado), regCon = num(f.regContado);
     $('#precio').innerHTML = '<p class="grande cifra">Bs ' + men + '<small> al mes</small></p>' + (reg && reg !== men ? '<p class="reg">Precio regular: <s>Bs ' + reg + ' al mes</s></p>' : '') +
-      '<ul><li><b>Inscripción gratis</b>' + (ins ? ' con la promoción (regular <s>Bs ' + ins + '</s>)' : '') + '</li>' + (cuo ? '<li><b>' + cuo + ' cuotas</b> para toda la carrera</li>' : '') + (con ? '<li><b>Bs ' + con + '</b> si pagas al contado</li>' : '') + '<li>El mismo precio para las cinco carreras</li></ul>' +
+      '<ul><li><b>Inscripción gratis</b>' + (ins ? ' con la promoción (regular <s>Bs ' + ins + '</s>)' : '') + '</li>' + (cuo ? '<li><b>' + cuo + ' cuotas</b> para toda la carrera</li>' : '') + (con ? '<li><b>Bs ' + con + '</b> si pagas al contado' + (Number(regCon) > Number(con) ? ' (regular <s>Bs ' + regCon + '</s>)' : '') + '</li>' : '') + '<li>El mismo precio para las cinco carreras</li></ul>' +
       '<p class="nota">El precio promocional se mantiene por 2 días desde tu consulta.</p>';
-    const texto = 'Inscripción GRATIS 🎁 · Bs ' + men + '/mes' + (cuo ? ' (' + cuo + ' cuotas)' : '') + (con ? ' · Bs ' + con + ' al contado' : '') + (reg ? ' — precio promocional por 2 días desde tu consulta (precio regular: ' + (ins ? 'Inscripción Bs ' + ins + ' · ' : '') + 'Bs ' + reg + '/mes)' : '');
+    const texto = 'Inscripción GRATIS 🎁 · Bs ' + men + '/mes' + (cuo ? ' (' + cuo + ' cuotas)' : '') + (con ? ' · Bs ' + con + ' al contado' : '') + (reg ? ' — precio promocional por 2 días desde tu consulta (precio regular: ' + (ins ? 'Inscripción Bs ' + ins + ' · ' : '') + 'Bs ' + reg + '/mes' + (Number(regCon) > Number(con) ? ' · Bs ' + regCon + ' al contado' : '') + ')' : '');
     CURSOS.forEach(function (c) { c.precio = texto; });
   }
   pintarPrecio(INVERSION);

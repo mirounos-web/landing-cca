@@ -64,6 +64,112 @@ const CARRERAS = [
     test: 'Te pica la curiosidad por la tecnología. Aquí aprendes a programar, armar redes y crear tus propias soluciones.', alt: 'Estudiante de Sistemas Informáticos con una computadora portátil' }
 ];
 
+/* ---- Presentación de cada carrera (brochures 2027, páginas 3 a 6) ----
+   i = introducción (los 2 primeros párrafos se ven, el resto se abre) · o = objetivo · p = público objetivo · g = gancho del perfil · pp = perfil profesional · h = [ícono, habilidad, detalle] */
+const ICONO = { pizarra: 0, diana: 1, megafono: 2, persona: 3, equipo: 4, chat: 5, etica: 6, idea: 7, problemas: 8, finanzas: 9, normas: 10, analisis: 11, responsable: 12, cambio: 13, manos: 14, mercado: 15, seguridad: 16 };
+const INFO = {
+  administracion: {
+    i: ['Este programa te da los conocimientos y habilidades necesarios para sobresalir en el dinámico mundo empresarial: los fundamentos de la administración, las estrategias de gestión efectiva y las herramientas tecnológicas que son clave en el entorno corporativo actual.',
+      'El papel de quien administra es fundamental en cualquier organización, porque planifica, organiza y controla los recursos para alcanzar objetivos estratégicos. Desarrollas competencias en gestión de recursos humanos, administración financiera, marketing, toma de decisiones informadas y, especialmente, emprendimiento.',
+      'El espíritu emprendedor es esencial en los negocios de hoy, donde la innovación, la creatividad y la capacidad de identificar oportunidades son claves para el éxito. La carrera te da las herramientas para desarrollar y gestionar nuevas iniciativas, desde la concepción de una idea hasta la creación de una empresa exitosa.',
+      'También trabajas la ética profesional, el trabajo en equipo, la adaptabilidad y la resiliencia, cualidades esenciales para prosperar en un mercado en constante cambio.',
+      'Al finalizar estarás preparado para contribuir al éxito y la sostenibilidad de cualquier entidad, pública o privada, y para asumir el rol de emprendedor, generando nuevas ideas y soluciones.'],
+    o: ['Darte una comprensión integral de los principios y prácticas de la administración, para que desarrolles estrategias de gestión que optimicen los recursos y fomenten el crecimiento de la organización.',
+      'Con un enfoque práctico, cultivas habilidades interpersonales, de liderazgo y de adaptabilidad para enfrentar los desafíos de un entorno empresarial dinámico y competitivo.'],
+    p: ['Jóvenes que desean desarrollar una carrera sólida en el ámbito empresarial.', 'Profesionales en activo que buscan actualizar y mejorar sus habilidades de gestión, liderazgo y emprendimiento.', 'Personas con mentalidad emprendedora, interesadas en generar ideas innovadoras y nuevas oportunidades de negocio.'],
+    g: 'Sales listo para dirigir una empresa. O la tuya.',
+    pp: 'Te distingues por gestionar recursos y desarrollar estrategias que optimizan el rendimiento de una organización. Manejas personas, finanzas, marketing y decisiones estratégicas, y te adaptas a lo que el mercado necesita.',
+    h: [['equipo', 'Liderazgo y trabajo en equipo', 'Coordinas equipos, motivas y diriges a las personas hacia objetivos comunes.'],
+      ['chat', 'Comunicación efectiva', 'Interactúas dentro y fuera de la organización con ideas claras y decisiones informadas.'],
+      ['etica', 'Enfoque ético y responsable', 'Decides con principios éticos y responsabilidad social, cuidando a la organización y su entorno.'],
+      ['idea', 'Mentalidad emprendedora', 'Identificas oportunidades, innovas y gestionas proyectos nuevos en una empresa existente o desde cero.'],
+      ['problemas', 'Resolución de problemas', 'Analizas la situación de la empresa, entiendes su contexto y aplicas soluciones prácticas e innovadoras.']] },
+  contaduria: {
+    i: ['Este programa te da una comprensión sólida de los principios contables y las prácticas financieras necesarias para destacar en la contabilidad. Exploras los fundamentos, las normativas más avanzadas que guían la profesión y las herramientas tecnológicas que definen el entorno contable actual.',
+      'La labor de un contador es fundamental para el éxito de cualquier organización. No solo gestiona los registros financieros con precisión: también elabora informes clave, interpreta datos y proporciona la información estratégica que hace falta para decidir bien.',
+      'A lo largo de la carrera, además de la formación técnica, trabajas la ética profesional, la exactitud en el manejo de la información y la capacidad de adaptarte a los constantes cambios normativos y tecnológicos del mundo financiero.',
+      'Al finalizar estarás preparado para desempeñarte en el ámbito contable de cualquier entidad, pública o privada, nacional o internacional. Tu capacidad para interpretar, analizar y gestionar datos financieros te abrirá puertas en diversas áreas del sector empresarial.'],
+    o: ['Darte una formación integral y avanzada en los principios contables, las normativas vigentes y las herramientas tecnológicas que se aplican en el entorno financiero actual.',
+      'Combinando teoría y práctica, desarrollas habilidades técnicas esenciales en la elaboración de estados financieros, la auditoría y el análisis de datos financieros.'],
+    p: ['Jóvenes que desean comenzar su carrera en el mundo de la contabilidad.', 'Profesionales en activo que buscan actualizar, reforzar o expandir sus conocimientos en esta disciplina.', 'Personas que quieren desempeñarse en roles clave dentro de empresas, entidades financieras y otros sectores industriales.'],
+    g: 'Sales listo para llevar las cuentas de cualquier empresa.',
+    pp: 'Te distingues por gestionar, analizar y reportar la información financiera con precisión y eficiencia, cumpliendo las normativas fiscales y contables. Tu enfoque integral en contabilidad, auditoría y fiscalidad respalda las decisiones financieras de la empresa.',
+    h: [['finanzas', 'Gestión financiera y control contable', 'Elaboras y analizas estados financieros, gestionas presupuestos y controlas los movimientos con transparencia.'],
+      ['normas', 'Aplicación de normativas', 'Aplicas principios contables nacionales e internacionales (NIIF, IFRS) y cuidas que la empresa cumpla la ley fiscal.'],
+      ['analisis', 'Análisis y decisiones financieras', 'Interpretas datos y generas informes que mejoran la rentabilidad y la sostenibilidad económica.'],
+      ['responsable', 'Ética profesional y responsabilidad', 'Garantizas la confianza en la información contable y el cumplimiento de las obligaciones fiscales.'],
+      ['problemas', 'Resolución de problemas', 'Identificas problemas financieros y contables y desarrollas soluciones prácticas para la mejora continua.'],
+      ['cambio', 'Adaptación a cambios normativos', 'Te mantienes al día con las modificaciones fiscales y contables para asegurar el cumplimiento.'],
+      ['manos', 'Trabajo en equipo y comunicación', 'Colaboras con otras áreas y comunicas con claridad los resultados financieros.']] },
+  mercadotecnia: {
+    i: ['Este programa te da las competencias y conocimientos clave para sobresalir en el mundo dinámico y competitivo del marketing: los principios de la mercadotecnia, las estrategias de promoción más efectivas y las herramientas digitales esenciales hoy.',
+      'El profesional en mercadotecnia juega un papel fundamental en cualquier organización: identifica oportunidades de mercado, desarrolla comunicación impactante y crea campañas que conectan con los consumidores. Aquí abordas temas cruciales como la investigación de mercado, el comportamiento del consumidor, el branding y la gestión de redes sociales.',
+      'Además de las competencias técnicas, el enfoque está en fomentar la creatividad, la innovación y la ética profesional en las prácticas de marketing.',
+      'Al finalizar estarás plenamente capacitado para contribuir al crecimiento y éxito de cualquier organización, diseñando estrategias de marketing efectivas que logren resonar con su público.'],
+    o: ['Darte las habilidades y conocimientos para comprender a fondo el comportamiento del consumidor y desarrollar estrategias de marketing que respondan a las demandas del mercado.',
+      'Con un enfoque práctico y creativo, aprendes a diseñar campañas innovadoras y a utilizar herramientas digitales de vanguardia para maximizar su impacto y alcance.'],
+    p: ['Jóvenes que buscan iniciar su carrera en el campo del marketing.', 'Profesionales con experiencia que desean actualizar y profundizar sus conocimientos en estrategias de mercadotecnia.', 'Personas interesadas en entender al consumidor, identificar tendencias y crear campañas que resalten en un entorno cada vez más digital.'],
+    g: 'Sales listo para crear marcas y campañas que venden.',
+    pp: 'Te distingues por diseñar, implementar y evaluar estrategias de marketing que conectan con los consumidores y maximizan el impacto comercial. Dominas la investigación de mercados, la gestión de marcas y la promoción digital.',
+    h: [['mercado', 'Investigación de mercados', 'Realizas estudios, analizas tendencias y comprendes al consumidor para decidir con información clave.'],
+      ['normas', 'Marketing digital y tradicional', 'Diseñas campañas en redes sociales, email marketing, publicidad en línea y medios tradicionales.'],
+      ['analisis', 'Gestión de marca y posicionamiento', 'Creas y gestionas la identidad de una marca para que sea relevante en el mercado.'],
+      ['problemas', 'Análisis y optimización de campañas', 'Mides ventas e interacciones en redes y aplicas ajustes para mejorar los resultados.'],
+      ['idea', 'Creatividad e innovación', 'Diseñas campañas que se diferencian de la competencia y captan la atención del público.'],
+      ['equipo', 'Gestión de proyectos en equipo', 'Coordinas equipos y trabajas con ventas, finanzas y diseño para ejecutar cada estrategia.'],
+      ['cambio', 'Adaptación a nuevas tendencias', 'Incorporas inteligencia artificial, análisis de datos y marketing de influencia en tus campañas.'],
+      ['etica', 'Ética y responsabilidad', 'Comunicas con transparencia y respetas la privacidad y los derechos de los consumidores.']] },
+  secretariado: {
+    i: ['Este programa te da los conocimientos y habilidades para desempeñarte de manera eficiente en el mundo administrativo y ejecutivo: los pilares de la gestión administrativa, las técnicas de organización y las herramientas tecnológicas que optimizan el trabajo.',
+      'El secretariado ejecutivo es esencial en cualquier organización, porque coordina procesos, gestiona información clave y apoya directamente a la alta dirección. Desarrollas competencias en redacción de documentos profesionales, organización de reuniones y eventos, gestión de agendas y uso de herramientas digitales.',
+      'Este trabajo va más allá de la administración cotidiana: también juega un rol importante en las decisiones estratégicas y en la comunicación dentro y fuera de la organización. Por eso trabajas tus habilidades interpersonales, el manejo de la confidencialidad y la ética profesional.',
+      'También fortaleces la resolución de problemas, la gestión del tiempo y la comunicación efectiva, cualidades que te permiten sobresalir y aportar valor a la alta dirección.',
+      'Al finalizar estarás preparado para desempeñarte con eficiencia en cualquier entorno empresarial, público o privado, gestionando procesos clave y asegurando una comunicación eficaz en todos los niveles.'],
+    o: ['Darte las habilidades y conocimientos esenciales para desempeñarte de manera efectiva en roles administrativos y de apoyo ejecutivo.',
+      'Con una formación que abarca la organización, la gestión del tiempo y la comunicación profesional, aprendes a coordinar actividades, manejar información confidencial y utilizar herramientas tecnológicas que optimizan la eficiencia administrativa.'],
+    p: ['Jóvenes organizados que quieren trabajar en el mundo administrativo.', 'Personas que ya apoyan en oficinas y quieren crecer.', 'Quienes desean asumir responsabilidades clave en el ámbito empresarial, público o privado.'],
+    g: 'Sales listo para ser el brazo derecho de cualquier gerencia.',
+    pp: 'Te distingues por gestionar con eficiencia las tareas administrativas y de apoyo ejecutivo, optimizando los procesos y facilitando la toma de decisiones. Manejas agendas, comunicación corporativa, gestión documental y apoyo en decisiones estratégicas.',
+    h: [['mercado', 'Gestión administrativa eficiente', 'Gestionas agendas, correspondencia, reuniones y viajes para que la información fluya sin trabas.'],
+      ['normas', 'Comunicación efectiva y profesional', 'Transmites mensajes claros, precisos y oportunos, tanto escritos como verbales.'],
+      ['analisis', 'Organización y planificación', 'Priorizas actividades y coordinas varios proyectos a la vez, cumpliendo plazos y objetivos.'],
+      ['problemas', 'Habilidades tecnológicas avanzadas', 'Dominas software de oficina, gestión documental y plataformas de comunicación empresarial.'],
+      ['idea', 'Confidencialidad y ética profesional', 'Manejas información confidencial con discreción y principios éticos.'],
+      ['equipo', 'Decisiones y resolución de problemas', 'Identificas situaciones críticas y aplicas soluciones que mejoran los procesos administrativos.'],
+      ['cambio', 'Mentalidad proactiva', 'Te anticipas a las necesidades y apoyas a ejecutivos y equipos para mejorar el servicio al cliente.'],
+      ['etica', 'Adaptabilidad y aprendizaje continuo', 'Te mantienes al día con nuevas herramientas y metodologías de gestión administrativa.']] },
+  sistemas: {
+    i: ['Este programa te da los conocimientos y habilidades esenciales para desempeñarte en el mundo de la informática y las tecnologías de la información: los principios de la computación, las mejores prácticas en gestión de sistemas y las herramientas que optimizan el trabajo en las empresas.',
+      'El papel del profesional en sistemas es crucial en cualquier organización, porque administra, mantiene y mejora la infraestructura tecnológica y garantiza su funcionamiento y seguridad. Desarrollas competencias en sistemas operativos, redes, bases de datos y resolución de problemas técnicos.',
+      'Este trabajo va más allá de las tareas técnicas diarias: también juega un rol estratégico en las decisiones tecnológicas. Aprendes a gestionar proyectos, analizar necesidades e identificar soluciones innovadoras que mejoren la productividad de la empresa.',
+      'También fortaleces la resolución de problemas complejos, la gestión del tiempo y la comunicación con equipos multidisciplinarios.',
+      'Al finalizar estarás preparado para desempeñarte en cualquier entorno tecnológico, en empresas o instituciones públicas y privadas, ofreciendo soporte técnico, gestionando sistemas y enfrentando los desafíos del mundo digital.'],
+    o: ['Darte una comprensión profunda y actualizada de la tecnología de la información, para que diseñes, implementes y mantengas soluciones innovadoras que optimicen los procesos de una organización.',
+      'Con formación teórica y práctica en programación, redes, bases de datos y seguridad informática, desarrollas las habilidades técnicas y analíticas para afrontar un entorno tecnológico en constante evolución.'],
+    p: ['Jóvenes que desean desarrollar una carrera sólida en el ámbito de la informática y la tecnología.', 'Profesionales en activo que buscan actualizar y mejorar sus habilidades en sistemas informáticos.', 'Personas interesadas en comprender las redes, la programación y la gestión de sistemas para resolver problemas con soluciones digitales.'],
+    g: 'Sales listo para crear la tecnología que las empresas necesitan.',
+    pp: 'Te distingues por gestionar y optimizar infraestructuras tecnológicas y desarrollar soluciones innovadoras. Tienes una visión integral de la informática: administración de redes, desarrollo de software, seguridad informática y gestión de bases de datos.',
+    h: [['mercado', 'Gestión de proyectos tecnológicos', 'Planificas, ejecutas y supervisas proyectos cumpliendo plazos, presupuesto y calidad.'],
+      ['normas', 'Habilidades técnicas avanzadas', 'Manejas lenguajes de programación, administración de redes y desarrollo de aplicaciones.'],
+      ['manos', 'Comunicación y trabajo en equipo', 'Explicas ideas técnicas con claridad y coordinas equipos para implementar soluciones.'],
+      ['seguridad', 'Seguridad informática', 'Diseñas estrategias que protegen la información y los sistemas ante amenazas cibernéticas.'],
+      ['idea', 'Mentalidad innovadora y emprendedora', 'Identificas tendencias y desarrollas oportunidades de negocio basadas en la tecnología.'],
+      ['cambio', 'Adaptabilidad y aprendizaje continuo', 'Aprendes nuevas herramientas, lenguajes y metodologías al ritmo de la tecnología.'],
+      ['problemas', 'Resolución de problemas complejos', 'Analizas fallas, identificas sus causas y aplicas soluciones que mejoran la operación.']] }
+};
+/* Propuesta de valor: [posición en iconos-valor.webp, título, detalle] */
+const VALOR_BASE = {
+  beca: [0, 'Beca de Manejo de Paquetes', 'Totalmente gratuita en primer año.'],
+  clases: [1, 'Clases técnicas', 'Lo más importante es la práctica: 70&nbsp;% práctico y 30&nbsp;% teórico.'],
+  aulas: [2, 'Educación de alta calidad', 'Docentes especialistas y aulas tecnológicas con laboratorios adecuados.'],
+  flex: [3, 'Flexibilidad horaria', 'Adaptada a cada estudiante.'],
+  titulo: [4, 'Título en Provisión Nacional', 'Al terminar tu carrera, válido en toda Bolivia.'],
+  pilares: [5, 'Educación transversal con 5 pilares', 'Tecnología, liderazgo y desarrollo personal, emprendimiento, idiomas y responsabilidad social.'],
+  enfoque: [6, 'Enfoque integral', 'Orientado a los desafíos del marketing.'],
+  nuevas: [7, 'Nuevas tecnologías', 'Incluye nuevas tecnologías y herramientas digitales.']
+};
+const VALOR = { base: ['beca', 'clases', 'aulas', 'flex', 'titulo', 'pilares'], mercadotecnia: ['enfoque', 'clases', 'aulas', 'flex', 'titulo', 'nuevas'] };
+
 const RUTA = [
   { anio: '1.er año', cargo: 'Asistente', lema: 'Empiezas con bases sólidas', proyecto: 'Tu proyecto propio: lo investigas',
     puntos: ['Nivelación de 4 semanas para empezar parejo', 'Manejo de Paquetes y materias oficiales', 'Clínicas de tu carrera y eventos CCA', 'Microcredenciales'] },
@@ -84,7 +190,7 @@ const TEST = [
 const EN_PRUEBA = /^(localhost|127\.)/.test(location.hostname);   // en la PC no se registran leads ni visitas
 const URL_BACKEND_LEADS = EN_PRUEBA ? '' : 'https://script.google.com/macros/s/AKfycbxrRb_t2t_yDOZ3-6Xxuy8Q36PfC2vYX54CJBO3tw82EBESx-kOFj8vlOq5MkBb2BXSUA/exec';
 let sedeActiva = 'sucre';
-const INVERSION = { mensual: '360', cuotas: '30', regMensual: '400', inscripcion: '200', contado: '' };   // respaldo; el valor vigente llega del CRM
+const INVERSION = { mensual: '360', cuotas: '30', regMensual: '400', inscripcion: '200', contado: '9720', regContado: '10690' };   // respaldo; el valor vigente llega del CRM
 const CURSOS = CARRERAS.map(function (c) {
   return { cat: 'Carreras', marca: '', sede: 'sucre', nombre: c.nombre, modalidad: 'Presencial', duracion: '3 años', horario: 'turnos de mañana, tarde y noche', precio: '', inicio: '', puntos: c.habilidades, id: c.id };
 });

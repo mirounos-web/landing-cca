@@ -13,12 +13,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=20261214f">
+<link rel="stylesheet" href="estilo.css?v=20261215b">
 </head>
 <body>
 <header><div class="w">
   <a href="#inicio" aria-label="Inicio"><img src="img/cca-blanco.webp" alt="Instituto Técnico CCA" width="85" height="46"></a>
-  <nav aria-label="Secciones"><a href="#carrera">Carrera</a><a href="#test">Test</a><a href="#egreso">Tu título</a><a href="#inversion">Inversión</a><a href="#preguntas">Preguntas</a></nav>
+  <nav aria-label="Secciones"><a href="#carrera">Carrera</a><a href="#perfil">Perfil</a><a href="#test">Test</a><a href="#egreso">Tu título</a><a href="#inversion">Inversión</a><a href="#preguntas">Preguntas</a></nav>
   <button class="btn btn-sol" data-inscribir>Inscribirme</button>
 </div></header>
 
@@ -40,6 +40,25 @@
   <div class="retrato"><img class="e" id="fEscudo" alt="" width="104" height="104"><img class="p" id="fFoto" alt="" width="820" height="660"></div>
 </div></section>
 
+<section class="conoce" id="conoce"><div class="w">
+  <h2 id="cTitulo"></h2>
+  <div class="bloque intro-c"><span class="ico fondo" style="--n:0" aria-hidden="true"></span><div><h3>Introducción</h3><div id="cIntro"></div></div></div>
+  <div class="par">
+    <div class="bloque"><span class="ico fondo" style="--n:1" aria-hidden="true"></span><div><h3>Objetivo</h3><div id="cObj"></div></div></div>
+    <div class="bloque"><span class="ico fondo" style="--n:2" aria-hidden="true"></span><div><h3>Público objetivo</h3><ul id="cPub"></ul></div></div>
+  </div>
+</div></section>
+
+<section class="patio perfil" id="perfil"><div class="w">
+  <div class="cab">
+    <p class="rot"><span class="ico" style="--n:3" aria-hidden="true"></span>Tu perfil profesional</p>
+    <h2 id="pGancho"></h2>
+    <p id="pTexto"></p>
+    <button class="btn btn-sol" data-inscribir>Quiero este perfil</button>
+  </div>
+  <ul class="hab" id="pHab"></ul>
+</div></section>
+
 <section class="ruta"><div class="w">
   <h2>Cada año subes un cargo</h2>
   <p class="lead">No esperas al final para tener algo en la mano. Cada año terminas con un cargo certificado que ya puedes poner en tu hoja de vida.</p>
@@ -50,9 +69,15 @@
       <h3 id="mTitulo"></h3>
       <div class="pest" role="tablist" aria-label="Año" id="pest"></div>
       <ul class="materias" id="materias" role="tabpanel" aria-labelledby="pest0"></ul>
-      <div class="dos"><div><h4>Lo que vas a dominar</h4><ul id="mHab"></ul></div><div><h4>Cursos que complementan tu carrera</h4><ul id="mExtra"></ul></div></div>
+      <div class="dos"><h4>Cursos que complementan tu carrera</h4><ul id="mExtra"></ul></div>
     </div>
   </div>
+</div></section>
+
+<section class="valor" id="valor"><div class="w">
+  <h2>Propuesta de valor</h2>
+  <p class="lead">Lo que recibes por estudiar tu carrera en el Instituto CCA.</p>
+  <ul id="vLista"></ul>
 </div></section>
 
 <section class="patio test" id="test"><div class="w">
@@ -133,13 +158,13 @@
 
 <div class="fondo-modal" id="fondoModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="tModal"><button class="cerrar" id="cerrarModal" aria-label="Cerrar">✕</button><div id="contenidoModal"></div></div></div>
 
-<script src="datos-carreras.js?v=20261214f"></script>
-<script src="pagina.js?v=20261214f"></script>
+<script src="datos-carreras.js?v=20261215b"></script>
+<script src="pagina.js?v=20261215b"></script>
 <script>
   window.CCA_AVATAR = { mejorarPagina: false, tinta: '#004C8C', tinta2: '#1D2150', sello: '#FFCF00', abajo: 24, abajoMovil: 88, segundosInvitacion: innerWidth < 700 ? 25 : 10, imgPromoWA: '', cargo: 'Asesora virtual de carreras · CCA Sucre' };
   window.CCA_ASESORES_EXTRA = [{ cod: 'DFGE', n: 'Dayana Felicidad Gomez Espino', eq: 'Delta', rol: 'Asesora', g: 'a', cel: '69005881' }];   // asesores nuevos de Sucre
   if (EN_PRUEBA) window.CCA_AVATAR.urlVisitas = '';
 </script>
-<script src="avatar-sofia-carreras.js?v=20261214f"></script>
+<script src="avatar-sofia-carreras.js?v=20261215b"></script>
 </body>
 </html>

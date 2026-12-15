@@ -59,6 +59,44 @@ header .btn{min-height:44px;padding:9px 20px;font-size:.95rem}
 .ficha .retrato img.p{width:100%;height:auto;max-width:540px}
 .ficha .retrato img.e{position:absolute;left:-18px;top:0;width:104px;height:auto}
 
+/* íconos originales de los brochures (tiras: iconos-perfil.webp 17 · iconos-valor.webp 8) */
+.ico{flex:none;display:block;width:64px;height:64px;background:url(iconos-perfil.webp?v=1) calc(var(--n)*100%/16) 0/1700% 100% no-repeat}
+.ico.fondo{width:84px;height:96px;border-radius:var(--arco);background:var(--cca);padding-top:28px}
+.ico.fondo::before{content:"";display:block;width:54px;height:54px;margin:0 auto;background:url(iconos-perfil.webp?v=1) calc(var(--n)*100%/16) 0/1700% 100% no-repeat}
+
+/* conoce la carrera: introducción, objetivo y público objetivo */
+.conoce{padding:80px 0 84px}
+.conoce .bloque{display:grid;grid-template-columns:84px minmax(0,1fr);gap:26px;align-items:start}
+.conoce h3{font-weight:800;font-size:1.45rem;line-height:1.2;color:var(--cca);margin:6px 0 10px}
+.conoce .intro-c{margin-top:36px}.conoce .intro-c>div{max-width:74ch}
+.conoce p+p{margin-top:12px}
+.conoce .par{display:grid;grid-template-columns:1fr 1fr;gap:40px 56px;margin-top:48px}
+.conoce #cPub li{position:relative;padding-left:22px;line-height:1.5}.conoce #cPub li+li{margin-top:12px}
+.conoce #cPub li::before{content:"";position:absolute;left:0;top:.42em;border:6px solid transparent;border-left:8px solid #E0A800}
+.conoce details{border:0;margin-top:6px}.conoce summary{display:inline-block;padding:10px 30px 10px 0;color:var(--cca);font-weight:700;font-size:1rem}
+.conoce summary::after{top:15px}.conoce details p{color:inherit;padding:0;max-width:none}
+
+/* perfil profesional: el gancho */
+.perfil{padding:88px 0;overflow:clip}
+.perfil .w{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:48px 72px;align-items:start}
+.perfil .cab{position:sticky;top:112px}
+.perfil .rot{display:flex;align-items:center;gap:14px;font-weight:700;font-size:1.15rem;color:var(--sol)}
+.perfil h2{margin-top:18px;color:#fff;font-weight:900;font-size:clamp(2.1rem,4.4vw,3.4rem);line-height:1.04;letter-spacing:-.03em}
+.perfil .cab>p:not(.rot){margin-top:18px;color:#E3EDFA;max-width:48ch}
+.perfil .cab .btn{margin-top:28px}
+.hab li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:24px;align-items:center;padding:18px 0;border-top:1px solid rgba(255,255,255,.2)}
+.hab li:first-child{border-top:0;padding-top:0}
+.hab h3{font-weight:700;font-size:1.15rem;line-height:1.3;color:var(--sol)}
+.hab p{margin-top:4px;color:#E3EDFA;line-height:1.5;font-size:.98rem}
+
+/* propuesta de valor */
+.valor{padding:80px 0 88px;background:var(--claro);text-align:center}
+.valor .lead{margin-inline:auto}
+.valor ul{display:grid;grid-template-columns:repeat(3,1fr);gap:44px 40px;margin-top:44px}
+.med{display:block;width:120px;height:120px;margin:0 auto 16px;background:url(iconos-valor.webp?v=1) calc(var(--n)*100%/7) 0/800% 100% no-repeat}
+.valor h3{font-weight:800;font-size:1.15rem;line-height:1.25;color:var(--cca);text-wrap:balance}
+.valor li p{margin:6px auto 0;max-width:32ch;line-height:1.5;color:var(--tinta)}
+
 /* ruta: escalera de tres años */
 .ruta{padding:84px 0 72px}
 .lead{margin-top:14px;max-width:62ch;color:var(--gris)}
@@ -82,7 +120,7 @@ header .btn{min-height:44px;padding:9px 20px;font-size:.95rem}
 .pest button[aria-selected=true]{background:var(--cca);color:#fff}
 .materias{columns:2;column-gap:32px;margin-top:14px;min-height:250px}
 .materias li{break-inside:avoid;padding:9px 0;border-bottom:1px solid var(--linea);line-height:1.35;font-size:.98rem}
-.dos{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:30px}
+.dos{margin-top:30px}
 .dos h4{margin-bottom:10px;font-size:1.05rem;font-weight:700;color:var(--cca)}
 .dos li{line-height:1.4;margin-bottom:7px;font-size:.98rem}
 
@@ -166,7 +204,8 @@ footer .w{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center}footer im
 
 @media (max-width:900px){
   header nav{display:none}header .btn{margin-left:auto}
-  .portada{padding-top:34px}.portada .intro,.ficha .w,.test .w,.egreso .w,.pagar .w,.saber .w,.malla{grid-template-columns:minmax(0,1fr)}
+  .portada{padding-top:34px}.portada .intro,.ficha .w,.test .w,.egreso .w,.pagar .w,.saber .w,.malla,.perfil .w,.conoce .par{grid-template-columns:minmax(0,1fr)}
+  .perfil,.conoce,.valor{padding:60px 0}.perfil .cab{position:static}
   .arcada{grid-template-columns:repeat(6,1fr);gap:10px 8px;margin-top:28px}
   .vano{grid-column:span 2}.vano:nth-child(4){grid-column:2/span 2}
   .vano .hueco{aspect-ratio:1/1.25}.vano h3{font-size:.8rem;min-height:54px;padding:8px 2px}
@@ -178,7 +217,10 @@ footer .w{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center}footer im
 }
 @media (max-width:600px){
   body{font-size:16px;padding-bottom:72px}.w{padding:0 18px}header .w{min-height:62px}header img{height:40px}
-  .materias{columns:1;min-height:0}.dos{grid-template-columns:1fr;gap:24px}.pest button{flex:1;padding:8px 6px}
+  .materias{columns:1;min-height:0}.pest button{flex:1;padding:8px 6px}
+  .conoce .bloque{grid-template-columns:66px minmax(0,1fr);gap:12px 16px;align-items:center}.conoce .bloque>div{display:contents}.conoce .bloque h3{margin:0}.conoce .bloque h3+*{grid-column:1/-1}.ico.fondo{width:66px;height:76px;padding-top:21px}.ico.fondo::before{width:42px;height:42px}
+  .hab li{grid-template-columns:52px minmax(0,1fr);gap:16px;align-items:start}.hab .ico{width:52px;height:52px}
+  .valor ul{grid-template-columns:1fr 1fr;gap:30px 16px}.med{width:92px;height:92px;margin-bottom:10px}.valor h3{font-size:1rem}.valor li p{font-size:.9rem}.perfil .cab .btn{width:100%}
   .egreso dl div{grid-template-columns:1fr}.res{grid-template-columns:110px 1fr;gap:16px}.res h3{font-size:1.45rem}
   .ficha .acc .btn,.cierre .acc .btn,.bth .btn{width:100%}
   .barra{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--noche)}
