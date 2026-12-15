@@ -22,7 +22,7 @@
   <div>
     <p style="font-size:44px">📝</p>
     <p id="titulo">Abriendo el formulario de inscripción…</p>
-    <p style="font-size:14px;color:#55627A">Si no aparece en unos segundos, <a id="ir" href="#">toca aquí</a>.</p>
+    <p style="font-size:14px;color:#55627A">Tarda unos segundos. No cierres esta página.</p>
   </div>
 </div>
 <iframe id="marco" title="Formulario de inscripción" allow="clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -48,9 +48,11 @@
   p.set('o', (q.get('o') || 'whatsapp').replace(/[^a-z]/gi, '').slice(0, 15));
   var url = BASE + '?' + p.toString();
   if (n) { document.title = 'Inscripción · ' + n + ' · Instituto CCA'; document.getElementById('titulo').textContent = 'Abriendo tu inscripción a ' + n + '…'; }
-  document.getElementById('ir').href = url;
   var marco = document.getElementById('marco');
-  marco.onload = function () { document.getElementById('espera').style.display = 'none'; };
+  // el aviso «Abriendo…» queda detrás: el formulario lo tapa cuando termina de aparecer
+  /* 15/12/2026: sin cookies de Google. Con varias cuentas abiertas en el navegador, Google mostraba
+     «No se pudo abrir el archivo» en lugar del formulario. */
+  marco.credentialless = true;
   marco.src = url;
 })();
 </script>
