@@ -108,7 +108,8 @@
   /* ---- WhatsApp y formulario (llega a LEADS del CRM con el asesor del enlace) ---- */
   function abrirWhatsApp(nombre) {
     const t = 'Hola' + (contacto.nombre ? ' ' + contacto.nombre : '') + ', ' + (nombre ? 'soy ' + nombre + '. ' : '') + 'me interesa la carrera de ' + actual.nombre + ' en Sucre. ¿Me das más información?';
-    window.open('https://wa.me/591' + contacto.numero + '?text=' + encodeURIComponent(t), '_blank', 'noopener');
+    const u = 'https://wa.me/591' + contacto.numero + '?text=' + encodeURIComponent(t);
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) location.href = u; else window.open(u, '_blank', 'noopener');   // dentro de WhatsApp no se abren ventanas nuevas
   }
   let vuelve = null;
   function abrirModal(bth) {

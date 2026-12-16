@@ -239,7 +239,7 @@
 
   var INT = {
     inscribir: /inscrib|anotarme|registrarme|quiero (estudiar|entrar|empezar|tomar)|matricularme|reservar|reserva/,
-    whatsapp: /whatsapp|wasap|wsp|asesor|asesora|llamar|telefono|celular|numero|hablar con alguien|persona real/,
+    whatsapp: /whatsapp|wasap|wsp|asesor|asesora|llamar|telefono|celular|\bnumero\b|hablar con alguien|persona real/,
     precio: /precio|costo|cuanto|cuesta|vale|cuota|mensualidad|pagar|pago|inversion|contado|matricula|descuento/,
     horario: /horario|hora|turno|dias|manana|tarde|noche|sabado/,
     inicio: /inicio|empieza|comienza|empiezan|cuando|fecha/,
@@ -657,16 +657,69 @@
     clearTimeout(simulacion);
     simulacion = setTimeout(pararBoca, Math.min(9000, 700 + texto.length * 40));
   }
-  var turnoVoz = 0;
+  var turnoVoz = 0, frasesVivas = [];
+  // ---- Voz grabada (16/12/2026): el navegador interno de WhatsApp, Facebook e Instagram no tiene voz propia.
+  // Si el teléfono no puede leer el texto, suenan las frases de voz-sofia/ (se crean con armar_voz.py).
+  var RUTA_VOZ = (function () { try { return new URL('voz-sofia/', document.currentScript.src).href; } catch (e) { return 'voz-sofia/'; } })();
+  var audio = new Audio(), mapaVoz = null, audioListo = false, ttsFalla = !hayTTS;
+  audio.preload = 'auto'; audio.setAttribute('playsinline', '');
+  var MUDO = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+  function desbloquearAudio() {          // los celulares solo dejan sonar después de un toque
+    if (audioListo) return; audioListo = true;
+    audio.src = MUDO; var p = audio.play(); if (p && p.catch) p.catch(function () {});
+    if (ttsFalla) cargarMapa();
+  }
+  ['pointerup', 'touchend', 'click'].forEach(function (t) { document.addEventListener(t, desbloquearAudio, { capture: true, passive: true }); });
+  function cargarMapa() {
+    if (!mapaVoz) mapaVoz = fetch(RUTA_VOZ + 'frases.json?v=20261216a').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function () { mapaVoz = null; return {}; });
+    return mapaVoz;
+  }
+  if (ttsFalla) cargarMapa();
+  function sinNombre(f) {                // se graba «tu asesor» en lugar de cada nombre
+    [CONTACTO.n.split(' ').slice(0, 2).join(' '), nombreAsesor()].forEach(function (n) { f = f.split(n).join('tu asesor'); });
+    return f.replace(/tu asesora(?! virtual)/gi, 'tu asesor').replace(/tu asesor(,? tu asesor)+,?/g, 'tu asesor').replace(/^tu a/, 'Tu a');
+  }
+  function claveVoz(f) { return normalizar(sinNombre(f)).trim(); }
+  function enFrases(texto) {
+    var t = paraVoz(texto);
+    return (t.match(/[^.!?¿¡]+[.!?…]*|[¿¡][^?!]+[?!]/g) || [t]).map(function (f) { return f.trim(); }).filter(function (f) { return /[a-z0-9áéíóúñ]/i.test(f); });
+  }
+  function pedazo(r) {                   // solo baja los segundos que va a decir
+    return fetch(RUTA_VOZ + 'voz.mp3?v=20261216a', { headers: { Range: 'bytes=' + r[0] + '-' + (r[0] + r[1] - 1) } }).then(function (x) {
+      if (!x.ok) throw new Error(x.status);
+      return x.arrayBuffer().then(function (b) { return x.status === 206 ? b : b.slice(r[0], r[0] + r[1]); });
+    });
+  }
+  function hablarGrabado(texto, mio) {
+    cargarMapa().then(function (mapa) {
+      var partes = [];
+      enFrases(texto).forEach(function (f) {
+        var p = mapa[claveVoz(f)];         // si la frase cambió (una fecha nueva), se busca por partes
+        if (p) partes.push(p); else f.split(',').forEach(function (x) { var q = mapa[claveVoz(x)]; if (q) partes.push(q); });
+      });
+      if (!partes.length) throw new Error('sin grabación');
+      var juntos = [];                   // frases seguidas en el archivo = una sola descarga
+      partes.forEach(function (p) { var u = juntos[juntos.length - 1]; if (u && u[0] + u[1] === p[0]) u[1] += p[1]; else juntos.push(p.slice()); });
+      return Promise.all(juntos.map(pedazo));
+    }).then(function (trozos) {
+      if (mio !== turnoVoz || silencio) return;
+      if (audio.__url) URL.revokeObjectURL(audio.__url);
+      audio.__url = URL.createObjectURL(new Blob(trozos, { type: 'audio/mpeg' }));
+      audio.onended = audio.onerror = function () { if (mio === turnoVoz) pararBoca(); };
+      audio.src = audio.__url;
+      return audio.play().then(function () { if (mio === turnoVoz) { clearTimeout(simulacion); empezarBoca(); } });
+    }).catch(function () { if (mio === turnoVoz) simularHabla(texto); });
+  }
   function hablar(texto) {
     if (!texto) return;
-    if (silencio || !hayTTS) { simularHabla(texto); return; }
-    speechSynthesis.cancel();
+    if (window.__ccaDicho) window.__ccaDicho(enFrases(texto).map(function (f) { return [claveVoz(f), sinNombre(f)]; }));   // lo usa armar_voz.py para saber qué grabar
+    if (silencio) { simularHabla(texto); return; }
+    callarVoz();
     var mio = ++turnoVoz;
-    var frases = paraVoz(texto).match(/[^.!?¿¡]+[.!?…]*|[¿¡][^?!]+[?!]/g) || [paraVoz(texto)];
+    if (ttsFalla) { hablarGrabado(texto, mio); return; }
     var empezo = false;
-    frases.forEach(function (f, i) {
-      f = f.trim(); if (!f) return;
+    frasesVivas = [];
+    enFrases(texto).forEach(function (f, i) {
       var u = new SpeechSynthesisUtterance(f);
       if (voz) { u.voice = voz; u.lang = voz.lang; } else { u.lang = 'es-419'; }
       var neural = voz && /natural|neural|online/i.test(voz.name);
@@ -677,12 +730,20 @@
         empezo = true; clearTimeout(simulacion); empezarBoca();
         if (i > 0 && Math.random() < 0.6) gesto(elegir(['cejas', 'asentir', 'sonrisaSuave']), 900);
       };
-      u.onend = u.onerror = function () { if (mio === turnoVoz && !speechSynthesis.speaking && !speechSynthesis.pending) pararBoca(); };
+      u.onend = u.onerror = function () { if (mio === turnoVoz && empezo && !speechSynthesis.speaking && !speechSynthesis.pending) pararBoca(); };
+      frasesVivas.push(u);               // Chrome corta la voz si el navegador borra la frase de la memoria
       speechSynthesis.speak(u);
     });
-    setTimeout(function () { if (mio === turnoVoz && !empezo && !speechSynthesis.speaking) simularHabla(texto); }, 1300);
+    setTimeout(function () {             // el teléfono dice que tiene voz pero no suena: pasa a la grabada
+      if (mio !== turnoVoz || empezo) return;
+      ttsFalla = true; speechSynthesis.cancel(); hablarGrabado(texto, mio);
+    }, 1800);
   }
-  function callar() { turnoVoz++; if (hayTTS) speechSynthesis.cancel(); clearTimeout(simulacion); if (hablando) { hablando = false; escena.classList.remove('habla'); estado.textContent = 'En línea'; } }
+  function callarVoz() {
+    if (hayTTS && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+    if (audio.__url) audio.pause();
+  }
+  function callar() { turnoVoz++; callarVoz(); clearTimeout(simulacion); if (hablando) { hablando = false; escena.classList.remove('habla'); estado.textContent = 'En línea'; } }
 
   btnSilencio.addEventListener('click', function () {
     silencio = !silencio;
@@ -748,15 +809,17 @@
     var nombre = (visitante.nombre || '').trim();
     var c = curso ? titulo(curso.nombre) : '';
     var claveReg = 'ccaSofiaReg_' + (curso ? curso.nombre : 'general');
-    if (ss(claveReg) !== '1') {            // un solo registro por curso y visita: evita filas repetidas en LEADS
+    if (visitante.celular && ss(claveReg) !== '1') {   // sin celular no se crea fila en LEADS: el cliente llega por WhatsApp
+                 // un solo registro por curso y visita: evita filas repetidas en LEADS
       registrar(datosLead(curso, 'Landing Carreras 2027: clic en WhatsApp desde ' + (origen || 'Sofía') + ' — escribió a ' + CONTACTO.n));
       ss(claveReg, '1');
     }
     marcarVisita('whatsapp', curso ? corto(curso.nombre) : 'general');
     var ref = ASESOR !== CONTACTO ? ' (Me atendió ' + ASESOR.n + ', código ' + ASESOR.cod + ')' : '';
-    var msg = 'Hola ' + nombreAsesor() + ' 👋, ' + (nombre ? 'soy ' + nombre + '. ' : '') +
+    var msg = 'Hola ' + nombreAsesor() + ', ' + (nombre ? 'soy ' + nombre + '. ' : '') +
       (c ? 'Vi en la página de carreras del Instituto CCA la carrera de *' + c + '* y quiero más información para inscribirme.' : 'Vi las carreras 2027 del Instituto CCA y quiero más información.') + ref;
-    window.open('https://wa.me/591' + CONTACTO.cel + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    var u = 'https://wa.me/591' + CONTACTO.cel + '?text=' + encodeURIComponent(msg);
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) location.href = u; else window.open(u, '_blank', 'noopener');   // dentro de WhatsApp no se abren ventanas nuevas
   }
 
   // ===================== VISITAS (hoja VISITAS LANDING) =====================
@@ -831,7 +894,7 @@
   function enlaceDescuento(curso) {
     var c = curso ? titulo(curso.nombre) : '';
     var ref = ASESOR !== CONTACTO ? ' (Me atendió ' + ASESOR.n + ', código ' + ASESOR.cod + ')' : '';
-    var msg = 'Hola ' + nombreAsesor() + ' 👋, ¡quiero mi descuento! 🎉' +
+    var msg = 'Hola ' + nombreAsesor() + ', ¡quiero mi descuento!' +
       (c ? '\nMe interesa el curso: *' + c + '*' + (curso.sede === 'potosi' ? ' (Potosí)' : ' (Sucre)') : '') +
       '\nVi la promoción en la página del Instituto CCA.' + ref;
     return 'https://wa.me/591' + CONTACTO.cel + '?text=' + encodeURIComponent(msg);
@@ -846,7 +909,7 @@
   }
 
   // ===================== MENSAJES =====================
-  var contexto = null, ultimoTema = null;
+  var contexto = null, ultimoTema = null, ultimoTexto = '';
   // la vista se queda en el inicio de cada respuesta para que se lea completa
   var anclaScroll = null, anclarSiguiente = false;
   function bajar() {
@@ -889,7 +952,7 @@
 
   // opciones estándar
   function opWhatsApp(c, origen) {
-    return { t: 'Escribir a ' + nombreAsesor() + ' por WhatsApp', sub: tuAsesor().replace('tu', 'Tu') + ' te responde personalmente', svg: ICONO_WA, estilo: 'verde', fn: function () { formularioWhatsApp(c, origen); } };
+    return { t: 'Escribir a ' + nombreAsesor() + ' por WhatsApp', sub: tuAsesor().replace('tu', 'Tu') + ' te responde personalmente', svg: ICONO_WA, estilo: 'verde', fn: function () { irWhatsApp(c, origen); } };
   }
   function opInscribir(c) {
     return { t: 'Quiero inscribirme', sub: 'Deja tus datos y te reservamos un cupo', ic: '✍️', estilo: 'sello', fn: function () { inscribir(c); } };
@@ -944,7 +1007,9 @@
   }
   function pagoQR(c) {
     var f = el('div', 'ficha');
-    var img = el('img'); img.src = IMG_QR; img.onerror = function () { if (img.src.indexOf('img/qr-pago') !== -1) img.src = 'qr-pago.webp'; };   // por si el QR quedó fuera de la carpeta img img.alt = 'QR de pago del Instituto CCA'; img.style.cssText = 'width:100%;max-width:300px;display:block;margin:0 auto 8px;border-radius:12px';
+    var img = el('img'); img.src = IMG_QR; img.onerror = function () { if (img.src.indexOf('img/qr-pago') !== -1) img.src = 'qr-pago.webp'; };   // por si el QR quedó fuera de la carpeta img
+    img.alt = 'QR de pago del Instituto CCA'; img.width = 509; img.height = 606;
+    img.style.cssText = 'display:block;width:auto;height:auto;max-width:min(300px,100%);max-height:46vh;max-height:46dvh;margin:10px auto 8px;border-radius:12px';
     f.appendChild(img);
     if (c && c.precio) f.appendChild(el('div', 'nota', '💰 ' + c.precio));
     f.appendChild(el('div', 'nota', 'Cuenta BISA 9627674012 · Corporación Cibernética Americana SRL'));
@@ -999,34 +1064,18 @@
       : '¡Agendado! Te abrí el formulario: llena tus datos y envíalos. Te esperamos el ' + visita + ' en ' + sedeCCA().dir + '. Trae tu carnet de identidad. 😊');
   }
 
-  function formularioWhatsApp(c, origen) {
+  // WhatsApp directo, sin formulario (pedido del gerente, 16/12/2026)
+  function pideWhatsApp(c, it) {          // lo escribió o lo dijo: si nombró WhatsApp se abre; si pidió un teléfono o una persona, botón
+    if (/wh?ats|wasa|\bwsp\b/i.test(ultimoTexto)) return irWhatsApp(c);
     ultimoTema = { tipo: 'whatsapp', c: c };
-    var f = el('div', 'wa-form');
-    var q = el('div', 'quien');
-    var av = el('div', 'av', CONTACTO.n.split(' ').map(function (p) { return p[0]; }).slice(0, 2).join(''));
-    var info = el('div');
-    info.appendChild(el('b', '', CONTACTO.n.split(' ').slice(0, 2).join(' ')));
-    info.appendChild(el('small', '', tuAsesor().replace('tu a', 'A') + ' del Instituto CCA · WhatsApp +591 ' + CONTACTO.cel));
-    q.appendChild(av); q.appendChild(info); f.appendChild(q);
-    var i1 = el('input'); i1.placeholder = 'Tu nombre'; i1.value = visitante.nombre; i1.autocomplete = 'name';
-    var i2 = el('input'); i2.placeholder = 'Tu celular'; i2.value = visitante.celular; i2.inputMode = 'tel'; i2.autocomplete = 'tel';
-    var i3 = el('input'); i3.placeholder = 'Tu correo (opcional)'; i3.value = visitante.correo; i3.type = 'email'; i3.autocomplete = 'email';
-    f.appendChild(i1); f.appendChild(i2); f.appendChild(i3);
-    var b = el('button', 'op verde'); b.type = 'button';
-    var ic = el('span', 'ic'); ic.innerHTML = ICONO_WA;
-    b.appendChild(ic); b.appendChild(el('span', 'tx', 'Abrir WhatsApp con ' + nombreAsesor()));
-    b.addEventListener('click', function () {
-      visitante.nombre = i1.value.trim(); visitante.celular = i2.value.trim(); visitante.correo = i3.value.trim();
-      guardarVisitante();
-      abrirWhatsApp(c, origen || 'Sofía');
-      quitarRecordatorio();
-      decir('¡Listo' + (visitante.nombre ? ', ' + visitante.nombre.split(' ')[0] : '') + '! Ya te abrí el WhatsApp de ' + nombreAsesor() + '. Mándale el mensaje nomás y te atiende personalmente 😊');
-    });
-    f.appendChild(b);
-    f.appendChild(el('div', 'nota', 'Tu nombre ayuda a que ' + nombreAsesor() + ' te atienda más rápido. El mensaje ya va escrito' + (c ? ' con la carrera que te interesa' : '') + '.'));
-    decir((c ? '¡Muy buena elección! ' : '¡Claro! ') + 'Te conecto con ' + nombreAsesor() + ', ' + tuAsesor() + ' del Instituto CCA. Déjame tu nombre y te abro el WhatsApp directo.');
-    msgs.appendChild(f); bajar();
-    if (window.innerWidth > 600) setTimeout(function () { i1.focus(); }, 300);
+    decir('Claro, ' + tuAsesor() + ' te atiende por WhatsApp. Toca el botón y escríbele 👇');
+    opciones([opWhatsApp(c, 'Sofía')]);
+  }
+  function irWhatsApp(c, origen) {
+    ultimoTema = { tipo: 'whatsapp', c: c };
+    abrirWhatsApp(c, origen || 'Sofía');
+    quitarRecordatorio();
+    burbujaBot('¡Listo! Te abrí el WhatsApp de ' + nombreAsesor() + ', ' + tuAsesor() + '. El mensaje ya va escrito, solo toca enviar 😊');
   }
 
   function fichaCurso(c, filas) {
@@ -1241,7 +1290,7 @@
     var anterior = contexto;
     contexto = c; ultimoTema = { tipo: 'curso', c: c };
     var n = titulo(c.nombre), d = detalles(c.nombre), partes = [];
-    if (it.whatsapp) return formularioWhatsApp(c);
+    if (it.whatsapp) return pideWhatsApp(c, it);
     // primera vez que pregunta por este curso: Sofía presenta y lee la ficha completa
     if (anterior !== c && !it.inscribir) return presentarCurso(c);
     if (it.inscribir) { return inscribir(c); }
@@ -1312,7 +1361,7 @@
         return opciones([opOferta()]);
       case 'pago':
         decir('Puedes pagar por transferencia al Banco BISA o directamente en nuestra oficina. ' + tuAsesor().replace('tu', 'Tu') + ' te confirma los datos y tu inscripción.');
-        return opciones([opWhatsApp(contexto), opInscribir(contexto)]);
+        return opciones([{ t: 'Pagar ahora con QR', sub: 'Desde tu banco o billetera, en 1 minuto', ic: '📲', fn: function () { burbujaYo('Pagar ahora con QR'); pensar(function () { pagoQR(contexto); }); } }, opWhatsApp(contexto), opInscribir(contexto)]);
       case 'recomienda':
         decir('¡Te ayudo a elegir! Cuéntame: ¿qué se parece más a ti?');
         return opciones([['Me gusta organizar y dirigir', '📊', 'Administración de Empresas'], ['Me gustan los números', '🧮', 'Contaduría General'], ['Me gusta vender y crear', '📣', 'Mercadotecnia'], ['Me gusta el orden y la buena redacción', '🗂️', 'Secretariado Ejecutivo'], ['Me gusta la tecnología', '💻', 'Sistemas Informáticos']].map(function (x) {
@@ -1328,6 +1377,7 @@
   }
 
   function procesar(texto) {
+    ultimoTexto = texto;
     var t = normalizar(texto), it = intenciones(t), lista = buscarCursos(t), gen = buscarGeneral(t);
     if (/^(bth|examen|licenciatura)$/.test(gen || '') && lista.length < 2) { if (lista[0]) contexto = lista[0]; return respuestaGeneral(gen); }
     if (it.perfil && (lista.length === 1 || (!lista.length && contexto))) return mostrarPerfil(lista[0] || contexto);
@@ -1340,7 +1390,7 @@
       return opciones([opOferta()]);
     }
     if (/como (ensenan|ensenamos|es la ensenanza|son las clases)|metodologia/.test(t)) return comoEnsenamos();
-    if (it.whatsapp && !lista.length) return formularioWhatsApp(contexto);
+    if (it.whatsapp && !lista.length) return pideWhatsApp(contexto, it);
     if (lista.length === 1) return responderCurso(lista[0], it);
     if (lista.length > 1) {
       if (contexto && lista.indexOf(contexto) !== -1 && it.alguna) return responderCurso(contexto, it);
@@ -1371,7 +1421,7 @@
     pensar(function () { procesar(texto); });
   }
   form.addEventListener('submit', function (ev) { ev.preventDefault(); enviar(input.value); });
-  $('.wa-mini').addEventListener('click', function () { quitarRecordatorio(); callar(); formularioWhatsApp(contexto, 'Sofía (botón WhatsApp)'); });
+  $('.wa-mini').addEventListener('click', function () { quitarRecordatorio(); callar(); irWhatsApp(contexto, 'Sofía (botón WhatsApp)'); });
   input.addEventListener('input', function () {
     quitarRecordatorio();
     escuchandoTexto = !!input.value;
@@ -1487,7 +1537,7 @@
     b.addEventListener('click', function () {
       quitarRecordatorio(); callar(); anclarSiguiente = true;
       var a = b.getAttribute('data-lado');
-      if (a === 'wa') formularioWhatsApp(contexto, 'Sofía (botón lateral)');
+      if (a === 'wa') irWhatsApp(contexto, 'Sofía (botón lateral)');
       if (a === 'inscribir') inscribir(contexto);
       if (a === 'oferta') { burbujaYo('Ver las 5 carreras'); pensar(mostrarOferta); }
       if (a === 'metodo') { burbujaYo('¿Cómo enseñamos?'); pensar(comoEnsenamos); }
@@ -1741,7 +1791,7 @@
         return;
       }
       if (t.getAttribute('data-cca') === 'hablar') abrir();
-      if (t.getAttribute('data-cca') === 'wa') { abrir(true); saludado = true; formularioWhatsApp(contexto, 'botón WhatsApp de la página'); }
+      if (t.getAttribute('data-cca') === 'wa') { abrir(true); saludado = true; irWhatsApp(contexto, 'botón WhatsApp de la página'); }
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mejorarPagina); else mejorarPagina();
@@ -1752,7 +1802,8 @@
   window.CCAAvatar = {
     abrir: abrir, cerrar: cerrar,
     preguntar: function (t) { abrir(); enviar(t); },
-    whatsapp: function () { abrir(true); saludado = true; formularioWhatsApp(contexto, 'API'); },
-    asesor: function () { return ASESOR; }
+    whatsapp: function () { abrir(true); saludado = true; irWhatsApp(contexto, 'API'); },
+    asesor: function () { return ASESOR; },
+    contacto: function () { return ASIG.porLink ? { numero: CONTACTO.cel, nombre: primerNombre(CONTACTO), ref: ASESOR !== CONTACTO ? ASESOR.n + ', código ' + ASESOR.cod : '' } : null; }
   };
 })();

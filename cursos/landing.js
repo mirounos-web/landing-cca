@@ -867,21 +867,21 @@
       .then(function(t) { return JSON.parse(t.slice(t.indexOf('(') + 1, t.lastIndexOf(')'))); });
   }
 
-  // WhatsApp: con el enlace de un asesor (?a=CODIGO) va al WhatsApp de ESE asesor (columna E de USUARIOS).
-  // Sin código: Sucre al número general y Potosí a su Messenger. Si el asesor no tiene celular registrado, abre el formulario (el lead le llega igual).
-  const MESSENGER_POTOSI = 'https://m.me/1273515145852251';
-  let contactoAsesor = null, asesorRevisado = false, asesorSinCelular = false;   // contactoAsesor = { numero, nombre }
+  // WhatsApp SIEMPRE directo, sin formulario (16/12/2026). Con ?a=CODIGO va al WhatsApp de ese asesor; si no tiene celular, al de su coordinador(a).
+  // Sin código: Sucre al número general y Potosí al de su coordinadora.
+  let contactoAsesor = null;   // { numero, nombre }
   function enlaceWhatsApp(nombre) {
-    const txt = 'Hola, me interesa ' + (nombre ? tituloDe({ nombre: nombre }) : 'un curso') + ' en ' + nombreSede() + '. ¿Me dan información?';
-    if (contactoAsesor) return 'https://wa.me/591' + contactoAsesor.numero + '?text=' + encodeURIComponent(txt);
-    if (ASESOR_URL || (CODIGO_ASESOR_URL && (!asesorRevisado || asesorSinCelular))) return '';
-    return sedeActiva === 'potosi' ? MESSENGER_POTOSI : 'https://wa.me/' + WHATSAPP_SEDE.sucre + '?text=' + encodeURIComponent(txt);
+    const s = !contactoAsesor && window.CCAAvatar && window.CCAAvatar.contacto && window.CCAAvatar.contacto();
+    const numero = contactoAsesor ? contactoAsesor.numero : s ? s.numero : sedeActiva === 'potosi' ? window.CCA_CELULARES.MRP : WHATSAPP_SEDE.sucre.replace(/^591/, '');
+    const txt = 'Hola, me interesa ' + (nombre ? tituloDe({ nombre: nombre }) : 'un curso') + ' en ' + nombreSede() + '. ¿Me dan información?' + (s && s.ref ? ' (Me atendió ' + s.ref + ')' : '');
+    return 'https://wa.me/591' + numero + '?text=' + encodeURIComponent(txt);
   }
-  function abrirWhatsApp(nombre) { const u = enlaceWhatsApp(nombre); if (u) window.open(u, '_blank', 'noopener'); else abrirModal(nombre, true); }
+  function abrirWhatsApp(nombre) {
+    const u = enlaceWhatsApp(nombre);
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) location.href = u; else window.open(u, '_blank', 'noopener');   // dentro de WhatsApp no se abren ventanas nuevas
+  }
   if (CODIGO_ASESOR_URL) pedirCatalogo('&a=' + encodeURIComponent(CODIGO_ASESOR_URL)).then(function(r) {
     if (!r || !r.ok) return;
-    asesorRevisado = true;
-    asesorSinCelular = !!r.asesor && !(r.contacto && r.contacto.propio);   // el gerente (sin sede) usa la línea general
     if (r.contacto && r.contacto.propio && /^[67]\d{7}$/.test(String(r.contacto.numero))) contactoAsesor = { numero: String(r.contacto.numero), nombre: String(r.asesor || '') };
     if (r.sedeFija) setSede(r.sede === 'POTOSI' ? 'potosi' : 'sucre');
     if (contactoAsesor && contactoAsesor.nombre) document.querySelectorAll('.nombre-asesor').forEach(function(e) { e.textContent = ' Te atiende ' + contactoAsesor.nombre.split(' ')[0] + '.'; });
@@ -1136,7 +1136,7 @@
     // El CRM tarda varios segundos en guardar: se confirma al instante y el envío sigue por detrás.
     nodo('contenidoModal').innerHTML = '<h2 id="tModal" tabindex="-1">Gracias, ' + esc(nombre.split(' ')[0]) + '</h2><p class="sub">' + quien + ' te escribe por WhatsApp' + (curso ? ' sobre ' + esc(tituloDe({ nombre: curso })) + '. Si quieres ganar tiempo, completa tu inscripción ahora.' : ' y te ayuda a elegir tu curso.') + '</p>' +
       '<p class="error" id="avisoEnvio" role="alert" hidden></p>' + (curso ? '<button class="btn btn-sol" id="okIns">Completar mi inscripción</button>' : '') +
-      (wa ? '<a class="btn btn-wa" href="' + esc(wa) + '" target="_blank" rel="noopener">' + (/m\.me/.test(wa) ? 'Escribir por Messenger' : WA_ICONO + 'Escribir por WhatsApp') + '</a>' : '');
+      (wa ? '<a class="btn btn-wa" href="' + esc(wa) + '" target="_blank" rel="noopener">' + WA_ICONO + 'Escribir por WhatsApp' + '</a>' : '');
     if (curso) {
       nodo('okIns').onclick = abrirInscripcion;
       nodo('marcoIns').src = 'i/?n=' + encodeURIComponent(curso) + (CODIGO_ASESOR_URL ? '&a=' + encodeURIComponent(CODIGO_ASESOR_URL) : '') + '&o=landing' + (sede === 'potosi' ? '&s=p' : '');   // se va cargando mientras el cliente lee
