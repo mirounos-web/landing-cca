@@ -924,6 +924,15 @@
   function sedeCCA() { return SEDES_CCA[sedeActual() === 'potosi' ? 'potosi' : 'sucre']; }
 
   function inscribir(c) {
+    c = c || contexto;
+    if (!c) {
+      ultimoTema = { tipo: 'nada' };
+      decir('¡Excelente decisión! 🎉 ¿A qué carrera quieres inscribirte?');
+      return opciones(cursos().filter(esCarrera).map(function (x) {
+        return { t: titulo(x.nombre), ic: '🎓', fn: function () { burbujaYo(titulo(x.nombre)); pensar(function () { inscribir(x); }); } };
+      }));
+    }
+    contexto = c;
     ultimoTema = { tipo: 'inscribir', c: c };
     marcarVisita('inscribir', c ? corto(c.nombre) : 'general');
     decir('¡Excelente decisión! 🎉 ' + (c ? 'Para inscribirte a ' + corto(c.nombre) + ', ' : '') + '¿cómo prefieres pagar? Si pagas hoy te aseguramos el precio promocional.');
@@ -1563,8 +1572,10 @@
   window.SofiaCCA = {
     contacto: ASIG.porLink ? { numero: CONTACTO.cel, nombre: primerNombre(CONTACTO) } : null,
     presentar: function (n) { var c = buscarPorNombre(n); abrir(true); saludado = true; anclarSiguiente = true; if (c) { burbujaYo('Cuéntame de ' + c.nombre); pensar(function () { presentarCurso(c); }); } },
-    visto: function (n) { marcarVisita('visto', n); }
+    visto: function (n) { marcarVisita('visto', n); },
+    elegida: function (n) { contexto = buscarPorNombre(n) || contexto; }
   };
+  if (window.CARRERA_ELEGIDA) window.SofiaCCA.elegida(window.CARRERA_ELEGIDA);
 
   // Invitación inicial
   if (ss('ccaSofiaInvitada') !== '1') {

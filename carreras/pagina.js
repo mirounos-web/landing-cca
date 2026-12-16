@@ -16,7 +16,7 @@
 
   function elegir(id, bajar) {
     const c = porId(id); if (!c) return;
-    actual = c;
+    actual = c; window.CARRERA_ELEGIDA = c.nombre; if (window.SofiaCCA) window.SofiaCCA.elegida(c.nombre);   // Sofía inscribe en la carrera elegida
     todos('.vano').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === id); });
     const h = $('#fNombre'); h.className = c.id === 'mercadotecnia' ? 'junto' : '';
     h.innerHTML = '<span>' + c.l1 + '</span>' + (h.className ? '' : ' ') + '<span class="b">' + c.l2 + '</span>';
@@ -173,5 +173,5 @@
   });
 
   const inicial = porId((location.hash || '').slice(1)) || porId(Q.get('c') || '');
-  elegir(inicial ? inicial.id : 'administracion', !!inicial); pintarTest();
+  elegir(inicial ? inicial.id : 'administracion', !!inicial); if (!inicial) window.CARRERA_ELEGIDA = ''; pintarTest();
 })();
