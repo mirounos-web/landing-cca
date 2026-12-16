@@ -1091,7 +1091,7 @@
     var etiqueta = esCarrera(c) ? 'Carrera técnica superior' : (c.marca ? 'Curso ' + c.marca : 'Curso');
     // Sofía lee la ficha completa, sección por sección
     var lectura = saludoCurso + ' ' + etiqueta + ': ' + titulo(c.nombre) + '. ' +
-      filas.map(function (f) { return f[1] + ': ' + f[2].replace(/\.?$/, '.'); }).join(' ');
+      filas.map(function (f) { return f[1] + ': ' + String(f[2] == null ? '' : f[2]).replace(/\.?$/, '.'); }).join(' ');
     var cierre = esCarrera(c) ? '¿Te imaginas con tu título de Técnico Superior? Los cupos son limitados.' :
       (c.cupos === 0 ? 'Este grupo ya está lleno, pero ' + nombreAsesor() + ' te avisa apenas abra el próximo.' :
       c.cupos === 1 ? '¡Ojo, queda solo 1 cupo!' :

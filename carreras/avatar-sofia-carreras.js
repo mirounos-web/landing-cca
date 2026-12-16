@@ -141,7 +141,7 @@
   function esCarrera(c) { return c.cat === CAT_CARRERAS; }
   function buscarPorNombre(n) { var r = null; cursos().forEach(function (c) { if (!r && normalizar(c.nombre) === normalizar(n)) r = c; }); return r; }
 
-  var MESES = { enero: 0, febrero: 1, marzo: 2, abril: 3, mayo: 4, junio: 5, julio: 6, agosto: 7, septiembre: 8, setiembre: 8, octubre: 9, noviembre: 10, diciembre: 11 };
+  var MESES = { enero: 0, febrero: 1, marzo: 2, abril: 3, mayo: 4, junio: 5, julio: 6, agosto: 7, septiembre: 8, octubre: 9, noviembre: 10, diciembre: 11, setiembre: 8 };   // «setiembre» al final: los nombres se leen por posición
   function fechaInicio(c) {
     var t = normalizar(c.inicio || '');
     var m = /(\d{1,2}) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)/.exec(t);
@@ -913,11 +913,11 @@
   // ===================== INSCRIPCIÓN: QR o pago en oficinas (15/11/2026) =====================
   var SEDES_CCA = {
     sucre: { nombre: 'Sucre', dir: 'Calle Calvo N.º 18, casi esquina España', mapa: 'https://maps.app.goo.gl/XkKYShbgqZe4E7B2A',
-      horario: 'Lunes a viernes de 08:00 a 12:00 y de 14:30 a 21:00 · Sábados de 08:00 a 12:30 y de 15:00 a 18:30',
-      turnos: { semana: [['08:00', '12:00'], ['14:30', '21:00']], sabado: [['08:00', '12:30'], ['15:00', '18:30']] } },
+      horario: 'Lunes a viernes de 08:00 a 20:00 · Sábados de 08:00 a 18:30',
+      turnos: { semana: [['08:00', '20:00']], sabado: [['08:00', '18:30']] } },
     potosi: { nombre: 'Potosí', dir: 'Calle Wenceslao Alba N.º 17, frente al Colegio Santa María', mapa: '',
-      horario: 'Lunes a viernes de 08:00 a 12:00 y de 14:30 a 21:00 · Sábados de 08:00 a 12:30 y de 15:00 a 18:30',   // mismo horario que Sucre (confirmado 15/11/2026)
-      turnos: { semana: [['08:00', '12:00'], ['14:30', '21:00']], sabado: [['08:00', '12:30'], ['15:00', '18:30']] } }
+      horario: 'Lunes a viernes de 08:00 a 20:00 · Sábados de 08:00 a 18:30',   // mismo horario que Sucre (cambiado el 15/12/2026)
+      turnos: { semana: [['08:00', '20:00']], sabado: [['08:00', '18:30']] } }
   };
   var URL_INSCRIPCION = 'https://script.google.com/macros/s/AKfycbzvVTtbBcZL9ROmPY4CnPz6J_wIm0cJZbmjr9wdtDhyfYz5Z_FbF3kUq01XORqfQORUJQ/exec?vista=inscripcion';
   var IMG_QR = CFG.imgQR || 'img/qr-pago.webp';
@@ -1076,7 +1076,7 @@
     var etiqueta = 'Carrera';
     // Sofía lee la ficha completa, sección por sección
     var lectura = saludoCurso + ' ' + etiqueta + ': ' + titulo(c.nombre) + '. ' +
-      filas.map(function (f) { return f[1] + ': ' + f[2].replace(/\.?$/, '.'); }).join(' ');
+      filas.map(function (f) { return f[1] + ': ' + String(f[2] == null ? '' : f[2]).replace(/\.?$/, '.'); }).join(' ');
     var cierre = esCarrera(c) ? '¿Te imaginas con tu título en 3 años?' :
       (c.cupos === 0 ? 'Este grupo ya está lleno, pero ' + nombreAsesor() + ' te avisa apenas abra el próximo.' :
       c.cupos === 1 ? '¡Ojo, queda solo 1 cupo!' :
@@ -1263,7 +1263,7 @@
   function mostrarOferta(intro) {
     ultimoTema = { tipo: 'oferta' };
     var lista = ofertaOrdenada();
-    if (!lista.length) { decir('Tenemos cursos de contabilidad, tecnología, ofimática, programación, diseño, marketing y oratoria, además de 5 carreras técnicas. ¿Qué te gustaría estudiar?'); return opciones([opWhatsApp(null)]); }
+    if (!lista.length) { decir('Tenemos cursos de contabilidad, tecnología, ofimática, programación, diseño, marketing y oratoria. ¿Qué te gustaría estudiar?'); return opciones([opWhatsApp(null)]); }
     decir(intro || 'Estas son nuestras 5 carreras en Sucre. Toca la que te interese y te cuento todo 👇',
       intro ? null : 'Estas son nuestras 5 carreras en Sucre. Toca la que te interese y te cuento todo.');
     var ops = [], grupo = null;
@@ -1301,7 +1301,7 @@
         return opciones([opInscribir(contexto), opOferta()]);
       case 'oferta': return mostrarOferta();
       case 'sedes':
-        decir('Estamos en Sucre, en la Calle Calvo número 18, casi esquina España. Atendemos de lunes a viernes de 08:00 a 12:00 y de 14:30 a 21:00, y los sábados de 08:00 a 12:30 y de 15:00 a 18:30. ¿Quieres que ' + tuAsesor() + ' te mande la ubicación por WhatsApp?');
+        decir('Estamos en Sucre, en la Calle Calvo número 18, casi esquina España. Atendemos de lunes a viernes de 08:00 a 20:00, y los sábados de 08:00 a 18:30. ¿Quieres que ' + tuAsesor() + ' te mande la ubicación por WhatsApp?');
         return opciones([opWhatsApp(null), opOferta()]);
       case 'metodo': return comoEnsenamos();
       case 'nosotros':
@@ -1679,7 +1679,7 @@
       fr.className = 'cca-franja-sofia';
       fr.innerHTML = '<div class="caja"><img src="' + FOTO + '" alt="Sofía, asesora virtual">' +
         '<div class="tx"><small>Nuevo · Asesora virtual 24/7</small><h3>Conoce a Sofía</h3>' +
-        '<p>Pregúntale por cualquier curso o carrera: te dice por qué te conviene, horarios y precios al instante, y te conecta con tu asesor por WhatsApp.</p></div>' +
+        '<p>Pregúntale por cualquier curso: te dice por qué te conviene, horarios y precios al instante, y te conecta con tu asesor por WhatsApp.</p></div>' +
         '<div class="bts"><button class="cca-btn sello" data-cca="hablar">💬 Hablar con Sofía</button>' +
         '<button class="cca-btn verde" data-cca="wa">' + ICONO_WA + ' WhatsApp</button></div></div>';
       ancla.parentNode.insertBefore(fr, ancla.nextSibling);

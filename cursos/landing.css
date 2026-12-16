@@ -51,6 +51,8 @@ header .btn{min-height:44px;padding:9px 20px;font-size:.95rem}
 .dia b{font-weight:900;font-size:2.3rem;letter-spacing:-.04em}.dia span{font-weight:700;font-size:.92rem}.dia em{display:block;font-style:normal;font-weight:500}
 .dia i{font-style:normal}.dia .corto{display:none}
 @media (min-width:981px){.hoja:not(.on) .largo{display:none}.hoja:not(.on) .corto{display:inline}.hoja:not(.on) strong{font-size:.95rem;hyphens:manual;overflow-wrap:break-word}}
+/* laptops chicas: las hojas cerradas son angostas y los nombres se cortaban */
+@media (min-width:981px) and (max-width:1240px){.hoja:not(.on) .pie{padding:10px 9px}.hoja:not(.on) strong{font-size:.8rem}.hoja:not(.on) .dia{gap:6px;padding:8px 8px}.hoja:not(.on) .dia b{font-size:1.7rem}.hoja:not(.on) .dia span{font-size:.75rem}}
 .dia.sf{background:#fff;color:var(--noche);font-weight:600;font-size:.9rem;padding:8px 12px}
 /* logo de quien certifica: CCA solo en 3 cursos, ESAM en los demás */
 .sello{position:absolute;right:0;bottom:0;display:grid;place-items:center;padding:8px 12px;background:#fff}.card .foto .sello img,.hoja .foto .sello img{width:auto;height:54px;object-fit:contain;scale:none}
