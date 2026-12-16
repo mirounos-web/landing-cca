@@ -141,7 +141,7 @@
   function esCarrera(c) { return c.cat === CAT_CARRERAS; }
   function buscarPorNombre(n) { var r = null; cursos().forEach(function (c) { if (!r && normalizar(c.nombre) === normalizar(n)) r = c; }); return r; }
 
-  var MESES = { enero: 0, febrero: 1, marzo: 2, abril: 3, mayo: 4, junio: 5, julio: 6, agosto: 7, septiembre: 8, setiembre: 8, octubre: 9, noviembre: 10, diciembre: 11 };
+  var MESES = { enero: 0, febrero: 1, marzo: 2, abril: 3, mayo: 4, junio: 5, julio: 6, agosto: 7, septiembre: 8, octubre: 9, noviembre: 10, diciembre: 11, setiembre: 8 };   // «setiembre» al final: los nombres se leen por posición
   function fechaInicio(c) {
     var t = normalizar(c.inicio || '');
     var m = /(\d{1,2}) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)/.exec(t);
@@ -287,7 +287,7 @@
     return r;
   }
   var GENERAL = [
-    { id: 'carreras', claves: ['carrera', 'carreras', 'tecnico superior', 'titulo tecnico', '30 meses', 'tres anos', '3 anos'] },
+    { id: 'carreras', claves: ['carrera', 'carreras', 'tecnico superior', 'titulo tecnico', '30 meses', 'tres anos', '3 anos', 'administracion de empresas', 'contaduria', 'contaduria general', 'mercadotecnia', 'secretariado', 'secretariado ejecutivo', 'sistemas informaticos'] },
     { id: 'oferta', claves: ['curso', 'cursos', 'que ofrecen', 'oferta', 'que tienen', 'que hay', 'programas', 'cursos cortos', 'capacitacion', 'otros', 'lista', 'todos'] },
     { id: 'sedes', claves: ['donde', 'direccion', 'ubicacion', 'ubicados', 'sede', 'sedes', 'sucre', 'potosi', 'queda', 'llegar', 'mapa'] },
     { id: 'metodo', claves: ['practico', 'practica', 'metodologia', 'como ensenan', 'clases', 'moodle', 'docentes', 'profesores', 'laboratorio'] },
@@ -919,7 +919,7 @@
   function opInscribir(c) {
     return { t: 'Quiero inscribirme', sub: 'Deja tus datos y te reservamos un cupo', ic: '✍️', estilo: 'sello', fn: function () { inscribir(c); } };
   }
-  function opOferta() { return { t: 'Ver toda la oferta', sub: 'Cursos y carreras por fecha de inicio', ic: '📚', fn: function () { burbujaYo('Ver toda la oferta'); pensar(mostrarOferta); } }; }
+  function opOferta() { return { t: 'Ver toda la oferta', sub: 'Cursos por fecha de inicio', ic: '📚', fn: function () { burbujaYo('Ver toda la oferta'); pensar(mostrarOferta); } }; }
   function opsCurso(c, sinModulos) {
     var l = [opWhatsApp(c), opInscribir(c)];
     l.push({ t: 'Precio y formas de pago', ic: '💰', fn: function () { preguntaCurso(c, 'Precio y formas de pago', { precio: true }); } });
@@ -937,11 +937,11 @@
   // ===================== INSCRIPCIÓN: QR o pago en oficinas (15/11/2026) =====================
   var SEDES_CCA = {
     sucre: { nombre: 'Sucre', dir: 'Calle Calvo N.º 18, casi esquina España', mapa: 'https://maps.app.goo.gl/XkKYShbgqZe4E7B2A',
-      horario: 'Lunes a viernes de 08:00 a 12:00 y de 14:30 a 21:00 · Sábados de 08:00 a 12:30 y de 15:00 a 18:30',
-      turnos: { semana: [['08:00', '12:00'], ['14:30', '21:00']], sabado: [['08:00', '12:30'], ['15:00', '18:30']] } },
+      horario: 'Lunes a viernes de 08:00 a 20:00 · Sábados de 08:00 a 18:30',
+      turnos: { semana: [['08:00', '20:00']], sabado: [['08:00', '18:30']] } },
     potosi: { nombre: 'Potosí', dir: 'Calle Wenceslao Alba N.º 17, frente al Colegio Santa María', mapa: '',
-      horario: 'Lunes a viernes de 08:00 a 12:00 y de 14:30 a 21:00 · Sábados de 08:00 a 12:30 y de 15:00 a 18:30',   // mismo horario que Sucre (confirmado 15/11/2026)
-      turnos: { semana: [['08:00', '12:00'], ['14:30', '21:00']], sabado: [['08:00', '12:30'], ['15:00', '18:30']] } }
+      horario: 'Lunes a viernes de 08:00 a 20:00 · Sábados de 08:00 a 18:30',   // mismo horario que Sucre (cambiado el 15/12/2026)
+      turnos: { semana: [['08:00', '20:00']], sabado: [['08:00', '18:30']] } }
   };
   var URL_INSCRIPCION = 'https://script.google.com/macros/s/AKfycbzvVTtbBcZL9ROmPY4CnPz6J_wIm0cJZbmjr9wdtDhyfYz5Z_FbF3kUq01XORqfQORUJQ/exec?vista=inscripcion';
   var IMG_QR = CFG.imgQR || 'img/qr-pago.webp';
@@ -1006,7 +1006,7 @@
   }
   function abrirInscripcion(c, pago, visita) {
     var s = sedeActual() === 'potosi' ? 'potosi' : 'sucre';
-    var url = URL_INSCRIPCION + '&s=' + s + (c ? '&curso=' + encodeURIComponent(c.nombre) : '') + '&a=' + encodeURIComponent(ASESOR.cod) + '&o=sofia&pago=' + pago + (visita ? '&visita=' + encodeURIComponent(visita) : '');
+    var url = 'i/?o=sofia&s=' + (s === 'potosi' ? 'p' : 's') + (c ? '&n=' + encodeURIComponent(c.nombre) : '') + '&a=' + encodeURIComponent(ASESOR.cod) + '&pago=' + pago + (visita ? '&visita=' + encodeURIComponent(visita) : '');
     registrar(datosLead(c, pago === 'qr' ? 'Sofía: pagó con QR y abrió el formulario de inscripción' : 'Sofía: pagará en oficinas, visita ' + visita));
     window.open(url, '_blank', 'noopener');
     decir(pago === 'qr'
@@ -1162,7 +1162,7 @@
       ['💻', 'Plataforma Moodle', 'Acceso a clases grabadas y recursos de apoyo para repasar a tu propio ritmo.'],
       ['📁', 'Proyecto final con portafolio', 'Cada curso cierra con un proyecto integrador que te sirve como evidencia real ante un futuro empleador.'],
       ['🧑‍🏫', 'Docentes con experiencia real', 'Profesionales que ejercen en el área que enseñan.'],
-      ['🏅', 'Certificación reconocida', 'Instituto CCA, y ESAM Escuela de Negocios en convenio con la Universidad Siglo XX.']
+      ['🏅', 'Certificación reconocida', 'Instituto CCA con aval del Ministerio de Educación (Manejo de Paquetes, Asistente de Contabilidad, Hardware y Electrónica) y ESAM en convenio con la Universidad Siglo XX (los demás cursos).']
     ];
     return items;
   }
@@ -1253,7 +1253,7 @@
   function mostrarOferta(intro) {
     ultimoTema = { tipo: 'oferta' };
     var lista = ofertaOrdenada();
-    if (!lista.length) { decir('Tenemos cursos de contabilidad, tecnología, ofimática, programación, diseño, marketing y oratoria, además de 5 carreras técnicas. ¿Qué te gustaría estudiar?'); return opciones([opWhatsApp(null)]); }
+    if (!lista.length) { decir('Tenemos cursos de contabilidad, tecnología, ofimática, programación, diseño, marketing y oratoria. ¿Qué te gustaría estudiar?'); return opciones([opWhatsApp(null)]); }
     decir(intro || 'Aquí tienes toda nuestra oferta, ordenada por fecha de inicio. Toca el que te interese y te cuento todo 👇',
       intro ? null : 'Aquí tienes toda nuestra oferta, ordenada por fecha de inicio. Toca el que te interese y te cuento todo.');
     var ops = [], grupo = null;
@@ -1278,10 +1278,10 @@
   function respuestaGeneral(id) {
     ultimoTema = { tipo: 'general', id: id };
     switch (id) {
-      case 'carreras': {
-        var cs = cursos().filter(esCarrera);
-        if (!cs.length) return decir('Tenemos 5 carreras de Técnico Superior de 3 años. Te paso con ' + tuAsesor() + ' para que te cuente.'), opciones([opWhatsApp(null)]);
-        return elegirEntre(cs, 'Tenemos ' + cs.length + ' carreras de Técnico Superior en 30 meses, presenciales o virtuales, con título profesional. La inversión es: ' + cs[0].precio + '. ¿Cuál te gustaría?');
+      case 'carreras': {   // 15/12/2026: las carreras tienen su propia página (solo Sucre)
+        if (sedeActual() === 'potosi') { decir('Las carreras de Potosí te las explica directamente ' + nombreAsesor() + ': horarios, materias y precio. ¿Le escribimos?'); return opciones([opWhatsApp(null, 'Sofía (carreras)'), opOferta()]); }
+        decir('Las carreras de 3 años en Sucre tienen su propia página, con las materias, los cargos de cada año y el precio. ¿Te la abro?');
+        return opciones([{ t: 'Ver las carreras', sub: 'Se abre en otra pestaña', ic: '🎓', fn: function () { burbujaYo('Ver las carreras'); window.open('carreras/?a=' + encodeURIComponent(ASESOR.cod), '_blank', 'noopener'); } }, opWhatsApp(null, 'Sofía (carreras)'), opOferta()]);
       }
       case 'oferta': return mostrarOferta();
       case 'sedes':
@@ -1307,7 +1307,7 @@
           opOferta()
         ]);
       case 'saludo':
-        decir('¡Hola' + (visitante.nombre ? ', ' + visitante.nombre.split(' ')[0] : '') + '! 😊 ¿Qué te gustaría estudiar? Pregúntame por cualquier curso o carrera.');
+        decir('¡Hola' + (visitante.nombre ? ', ' + visitante.nombre.split(' ')[0] : '') + '! 😊 ¿Qué te gustaría estudiar? Pregúntame por cualquier curso.');
         return opciones([opOferta(), { t: 'No sé qué elegir', sub: 'Te ayudo a decidir', ic: '🤔', fn: function () { burbujaYo('No sé qué elegir'); pensar(function () { respuestaGeneral('recomienda'); }); } }]);
       case 'gracias':
         decir('¡Con mucho gusto! Aquí estoy cuando me necesites. Y si quieres asegurar tu cupo, ' + nombreAsesor() + ' te atiende por WhatsApp 😊');
@@ -1384,7 +1384,7 @@
   }
   function ayudarAElegir() {
     var nom = visitante.nombre ? ', ' + visitante.nombre.split(' ')[0] : '';
-    burbujaBot('¿Te ayudo a elegir' + nom + '? 😊 Te leo nuestra oferta académica. Toca el curso o la carrera que te interese:');
+    burbujaBot('¿Te ayudo a elegir' + nom + '? 😊 Te leo nuestra oferta académica. Toca el curso que te interese:');
     leerOferta('¿Te ayudo a elegir' + nom + '?');
     var ops = [{ t: 'No sé qué elegir', sub: 'Cuéntame qué te gusta y te recomiendo', ic: '🤔', fn: function () { burbujaYo('No sé qué elegir'); pensar(function () { respuestaGeneral('recomienda'); }); } }];
     opciones(ops.concat(listaOfertaOps()), 'lista-oferta');
@@ -1438,7 +1438,7 @@
     if (!saludado && !sinSaludo) {
       saludado = true; anclarSiguiente = true;
       var nom = visitante.nombre ? ', ' + visitante.nombre.split(' ')[0] : '';
-      var saludo = '¡Hola' + nom + '! Soy ' + CFG.nombre + ' 😊, tu asesora virtual. ¿Qué curso o carrera te interesa? Te cuento por qué te conviene, qué vas a lograr, horarios y precios.';
+      var saludo = '¡Hola' + nom + '! Soy ' + CFG.nombre + ' 😊, tu asesora virtual. ¿Qué curso te interesa? Te cuento por qué te conviene, qué vas a lograr, horarios y precios.';
       burbujaBot(saludo);
       hablar(saludo);
       gesto('sonrisa', 2500);
@@ -1561,7 +1561,7 @@
   if (ss('ccaSofiaInvitada') !== '1') {
     setTimeout(function () {
       ss('ccaSofiaInvitada', '1');
-      invitar('¡Hola! Soy <b>' + CFG.nombre + '</b> 👋 Pregúntame por cualquier curso o carrera, te ayudo a elegir el ideal para ti.');
+      invitar('¡Hola! Soy <b>' + CFG.nombre + '</b> 👋 Pregúntame por cualquier curso, te ayudo a elegir el ideal para ti.');
     }, CFG.segundosInvitacion * 1000);
   }
 
@@ -1659,7 +1659,7 @@
       fr.className = 'cca-franja-sofia';
       fr.innerHTML = '<div class="caja"><img src="' + FOTO + '" alt="Sofía, asesora virtual">' +
         '<div class="tx"><small>Nuevo · Asesora virtual 24/7</small><h3>Conoce a Sofía</h3>' +
-        '<p>Pregúntale por cualquier curso o carrera: te dice por qué te conviene, horarios y precios al instante, y te conecta con tu asesor por WhatsApp.</p></div>' +
+        '<p>Pregúntale por cualquier curso: te dice por qué te conviene, horarios y precios al instante, y te conecta con tu asesor por WhatsApp.</p></div>' +
         '<div class="bts"><button class="cca-btn sello" data-cca="hablar">💬 Hablar con Sofía</button>' +
         '<button class="cca-btn verde" data-cca="wa">' + ICONO_WA + ' WhatsApp</button></div></div>';
       ancla.parentNode.insertBefore(fr, ancla.nextSibling);
