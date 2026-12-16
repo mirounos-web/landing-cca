@@ -244,6 +244,7 @@
     horario: /horario|hora|turno|dias|manana|tarde|noche|sabado/,
     inicio: /inicio|empieza|comienza|empiezan|cuando|fecha/,
     requisitos: /requisito|documento|papeles|que necesito/,
+    perfil: /perfil|cargos?\b|(en|de) que (voy a |puedo |podre |se puede )?trabaj|salida laboral|campo laboral|que hace un|habilidades/,
     contenido: /aprendo|aprender|contenido|temas|ensenan|materias|malla|que se ve|que voy|modulo|plan de estudio/,
     certificado: /certific|titulo|aval/,
     modalidad: /virtual|presencial|online|modalidad|a distancia/,
@@ -492,7 +493,8 @@
     '.ficha .precio{font-weight:700;color:' + CFG.tinta + '}' +
     '.ficha .fila.mod i.num{width:26px;height:26px;border-radius:50%;background:' + CFG.tinta + ';color:#fff;font-weight:700;font-size:12.5px;display:grid;place-items:center}' +
     '.ficha .fila.mod b.mt{display:block;font-size:14.5px;color:' + CFG.tinta + ';margin-bottom:2px}' +
-    '.ficha .fila.mod{position:relative}' +
+    '.ficha .fila.mod{position:relative}.ficha .lineas{white-space:pre-line}' +
+    '.ficha ol.mat{margin:4px 0 2px;padding:0 0 0 22px;list-style:decimal}.ficha ol.mat li{padding:2px 0 2px 2px}.ficha ol.mat li::marker{font-weight:700;color:' + CFG.tinta + '}' +
     '.opciones{display:flex;flex-direction:column;gap:7px;align-self:stretch;animation:entrar .25s ease}' +
     '.op{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid #d4ddeb;background:#fff;color:' + CFG.tinta + ';padding:10px 13px;border-radius:14px;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}' +
     '.op:hover{background:#eef3fb;border-color:' + CFG.tinta + '}.op:active{transform:scale(.99)}' +
@@ -893,11 +895,12 @@
     return { t: 'Quiero inscribirme', sub: 'Deja tus datos y te reservamos un cupo', ic: '✍️', estilo: 'sello', fn: function () { inscribir(c); } };
   }
   function opOferta() { return { t: 'Ver las 5 carreras', sub: 'Las 5 carreras de CCA Sucre', ic: '📚', fn: function () { burbujaYo('Ver las 5 carreras'); pensar(mostrarOferta); } }; }
-  function opsCurso(c, sinModulos) {
+  function opsCurso(c, sinModulos, sinPerfil) {
     var l = [opWhatsApp(c), opInscribir(c)];
     l.push({ t: 'Precio y formas de pago', ic: '💰', fn: function () { preguntaCurso(c, 'Precio y formas de pago', { precio: true }); } });
     l.push({ t: 'Horarios', ic: '🕒', fn: function () { preguntaCurso(c, 'Horarios', { horario: true }); } });
-    if (!sinModulos) l.splice(0, 0, opModulos(c));
+    if (!sinPerfil) l.unshift(opPerfil(c));
+    if (!sinModulos) l.unshift(opModulos(c));
     l.push({ t: 'Requisitos y certificado', ic: '📋', fn: function () { preguntaCurso(c, 'Requisitos y certificado', { requisitos: true, certificado: true }); } });
     if (detalles(c.nombre) && typeof window.abrirDetalle === 'function')
       l.push({ t: 'Ver la ficha completa', ic: '📄', fn: function () { cerrar(); window.abrirDetalle(c.nombre); } });
@@ -1038,9 +1041,9 @@
     var e = enfoque(c), d = detalles(c.nombre);
     var filas = [
       ['🎯', 'Por qué estudiarla', e[1]],
-      ['🚀', 'Objetivo', e[2]]
+      ['🎓', 'Tu perfil profesional', d ? d.perfil : e[2]]
     ];
-    if (detalles(c.nombre) || c.sede !== 'potosi') filas.push(['💪', 'Lo que vas a lograr', habilidades(c)]);
+    if (d) filas.push(['📈', 'Cada año subes un cargo', cargosDe(c).join('\n'), 'lineas']);
     else filas.push(['📍', 'Modalidad', c.modalidad + (c.aula ? ' · ' + c.aula : '')]);
     if (d && d.dirigidoA) filas.push(['👥', 'Ideal para', d.dirigidoA]);
     else if (c.edades) filas.push(['👥', 'Ideal para', c.edades]);
@@ -1169,18 +1172,34 @@
       return k > 0 ? [t.slice(0, k).trim(), desc] : [t.trim(), ''];
     }) };
   }
+  var ANIOS = ['Primer año', 'Segundo año', 'Tercer año'], CARGOS = ['Asistente', 'Analista', 'Coordinador'];
+  function cargosDe(c) { return detalles(c.nombre).cargos.map(function (a, i) { return ANIOS[i] + ', ' + CARGOS[i] + ': ' + a + '.'; }); }
+  function mostrarPerfil(c) {
+    contexto = c; ultimoTema = { tipo: 'curso', c: c };
+    var d = detalles(c.nombre), intro = 'Este es tu perfil profesional en ' + titulo(c.nombre) + '. ' + d.gancho;
+    burbujaBot(intro);
+    fichaCurso(c, [['🎓', 'Tu perfil profesional', d.perfil], ['📈', 'Cada año subes un cargo', cargosDe(c).join('\n'), 'lineas']]
+      .concat(d.destrezas.map(function (h) { return ['✅', h[1], h[2]]; })));
+    hablar(intro + ' ' + d.perfil + ' Cada año subes un cargo. ' + cargosDe(c).join(' ') + ' Vas a destacar en: ' + d.destrezas.map(function (h) { return h[1].toLowerCase(); }).join(', ') + '. ¿Quieres ver las materias de cada año?');
+    setTimeout(function () { opciones(opsCurso(c, false, true)); }, 250);
+  }
+  function opPerfil(c) { return { t: 'Perfil profesional y cargos', sub: 'En qué vas a trabajar y tu cargo de cada año', ic: '🎓', fn: function () { burbujaYo('Perfil profesional y cargos'); pensar(function () { mostrarPerfil(c); }); } }; }
   function mostrarModulos(c) {
     contexto = c; ultimoTema = { tipo: 'curso', c: c };
     if (esCarrera(c)) {
-      var d0 = detalles(c.nombre), intro0 = 'Estas son las materias de ' + titulo(c.nombre) + ', año por año. Cada año terminas con un cargo certificado.';
+      var d0 = detalles(c.nombre), intro0 = 'Estas son las ' + d0.contenido.reduce(function (n, l) { return n + l.length; }, 0) + ' materias de ' + titulo(c.nombre) + ', año por año. Cada año subes un cargo certificado.';
       burbujaBot(intro0);
       var f0 = el('div', 'ficha modulos'), h0 = el('div', 'cab-f'); h0.appendChild(el('small', '', 'Materias · 3 años')); h0.appendChild(el('b', '', titulo(c.nombre))); f0.appendChild(h0);
       d0.contenido.forEach(function (lista, i) {
-        var fila = el('div', 'fila mod'); fila.appendChild(el('i', 'num', String(i + 1)));
-        var dd = el('div'); dd.appendChild(el('strong', '', ['Primer año', 'Segundo año', 'Tercer año'][i])); dd.appendChild(el('b', 'mt', ['Asistente', 'Analista', 'Coordinador'][i]));
-        dd.appendChild(el('span', '', lista.join(', ') + '.')); fila.appendChild(dd); f0.appendChild(fila);
+        var fila = el('div', 'fila mod'); fila.appendChild(el('i', 'num', String(i + 1) + '.º'));
+        var dd = el('div'); dd.appendChild(el('strong', '', ANIOS[i] + ' · ' + lista.length + ' materias')); dd.appendChild(el('b', 'mt', 'Cargo: ' + CARGOS[i]));
+        var ol = el('ol', 'mat'); lista.forEach(function (m) { ol.appendChild(el('li', '', m)); });
+        dd.appendChild(ol); fila.appendChild(dd); f0.appendChild(fila);
       });
-      msgs.appendChild(f0); bajar(); hablar(intro0);
+      msgs.appendChild(f0); bajar();
+      hablar(intro0 + ' ' + d0.contenido.map(function (lista, i) {
+        return ANIOS[i] + ', cargo de ' + CARGOS[i] + '. ' + lista.map(function (m, k) { return (k + 1) + ', ' + m.replace(/ III$/, ' tres').replace(/ II$/, ' dos').replace(/ I$/, ' uno') + '.'; }).join(' ');
+      }).join(' ') + ' ¿Te reservo un cupo?');
       setTimeout(function () { opciones(opsCurso(c, true)); }, 250);
       return;
     }
@@ -1302,6 +1321,8 @@
   function procesar(texto) {
     var t = normalizar(texto), it = intenciones(t), lista = buscarCursos(t), gen = buscarGeneral(t);
     if (/^(bth|examen|licenciatura)$/.test(gen || '') && lista.length < 2) { if (lista[0]) contexto = lista[0]; return respuestaGeneral(gen); }
+    if (it.perfil && (lista.length === 1 || (!lista.length && contexto))) return mostrarPerfil(lista[0] || contexto);
+    if (it.perfil && !lista.length && gen !== 'recomienda') { decir('En las 5 carreras subes un cargo certificado cada año: Asistente en primero, Analista en segundo y Coordinador en tercero.'); return mostrarOferta('¿De qué carrera quieres conocer el perfil profesional? 👇'); }
     if (it.contenido && (lista.length === 1 || (!lista.length && contexto))) { contexto = lista[0] || contexto; return mostrarModulos(contexto); }
     var m = /(?:me llamo|mi nombre es|soy) ([a-zñ]+(?: [a-zñ]+)?)/.exec(t);
     if (m && !lista.length && !/^ ?soy (de|del|estudiante|bachiller|bth|un|una|mama|papa|madre|padre|mayor|menor|trabajador|trabajadora|joven|nuevo|nueva)\b/.test(t)) {

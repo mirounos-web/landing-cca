@@ -118,8 +118,9 @@ header .btn{min-height:44px;padding:9px 20px;font-size:.95rem}
 .pest{display:flex;gap:4px;margin-top:20px;border-bottom:3px solid var(--cca)}
 .pest button{min-height:46px;padding:8px 20px;border:0;background:var(--claro);color:var(--cca);font-weight:700;cursor:pointer}
 .pest button[aria-selected=true]{background:var(--cca);color:#fff}
-.materias{columns:2;column-gap:32px;margin-top:14px;min-height:250px}
-.materias li{break-inside:avoid;padding:9px 0;border-bottom:1px solid var(--linea);line-height:1.35;font-size:.98rem}
+.materias{columns:2;column-gap:32px;margin-top:14px;min-height:250px;counter-reset:mat}
+.materias li::before{counter-increment:mat;content:counter(mat);position:absolute;left:0;top:9px;width:24px;font-weight:800;color:var(--cca)}
+.materias li{position:relative;break-inside:avoid;padding:9px 0 9px 30px;border-bottom:1px solid var(--linea);line-height:1.35;font-size:.98rem}
 .dos{margin-top:30px}
 .dos h4{margin-bottom:10px;font-size:1.05rem;font-weight:700;color:var(--cca)}
 .dos li{line-height:1.4;margin-bottom:7px;font-size:.98rem}

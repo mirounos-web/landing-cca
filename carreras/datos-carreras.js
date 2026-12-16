@@ -196,7 +196,7 @@ const CURSOS = CARRERAS.map(function (c) {
 });
 const DETALLES_CURSO = {};
 CARRERAS.forEach(function (c) {
-  DETALLES_CURSO[c.nombre] = { perfilEgreso: c.habilidades.join(', ') + '.', dirigidoA: c.ideal, contenido: c.malla,
+  DETALLES_CURSO[c.nombre] = { perfil: INFO[c.id].pp, gancho: INFO[c.id].g, destrezas: INFO[c.id].h, cargos: c.cargos, perfilEgreso: c.habilidades.join(', ') + '.', dirigidoA: c.ideal, contenido: c.malla,
     requisitos: ['título de bachiller', 'carnet de identidad', 'certificado de nacimiento', 'si eres BTH, también tu certificado de BTH; todo en fotocopia simple y dentro de un folder'],
     certificacion: 'Al terminar recibes tu título en Provisión Nacional con Resolución Ministerial, y cada año un cargo certificado: Asistente, Analista y Coordinador.' };
 });
