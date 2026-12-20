@@ -1286,4 +1286,4 @@
   window.CCA_AVATAR = { mejorarPagina: false, tinta: '#004C8C', tinta2: '#1D2150', sello: '#FFCF00', abajo: 24, abajoMovil: 88, segundosInvitacion: innerWidth < 700 ? 25 : 10, imgPromoWA: '', imgQR: 'carreras/img/qr-pago.webp' };
   if (EN_PRUEBA) window.CCA_AVATAR.urlVisitas = '';
   // WhatsApp del equipo (hoja USUARIOS, columna E) para Sofía; los que faltan van a su coordinador(a).
-  window.CCA_CELULARES = { RSCF: '60309159', MMC: '75621208', MRP: '64372138', ASA: '68435255', VMMG: '60475971', LGN: '62463723', RBO: '62963767', ADMH: '60462663', MMC2: '75433448', DIPS: '69390687', DLSM: '63419511', PHC: '69901740', NPFT: '78663145', MO: '69594555', NAV: '75599527', MTPC: '75141130', JDDNB: '62540073', JVI: '74450058', EQ: '69665071' };
+  window.CCA_CELULARES = { RSCF: '60309159', MMC: '75621208', MRP: '64372138', ASA: '68435255', VMMG: '60475971', LGN: '62463723', RBO: '62963767', ANZT: '65487106', ADMH: '60462663', MMC2: '75433448', DIPS: '69390687', DLSM: '63419511', PHC: '69901740', NPFT: '78663145', MO: '69594555', NAV: '75599527', MTPC: '75141130', JDDNB: '62540073', JVI: '74450058', EQ: '69665071' };

@@ -42,6 +42,7 @@
     { cod: 'VMMG',  n: 'Valeria Marisol Marquez Gonzales',    eq: 'Potosí',      rol: 'Asesora',      g: 'a', cel: '' },
     { cod: 'LGN',   n: 'Lizeth Garcia Nicasio',               eq: 'Potosí',      rol: 'Asesora',      g: 'a', cel: '' },
     { cod: 'RBO',   n: 'Rosa Bonifas Ortiz',                  eq: 'Potosí',      rol: 'Asesora',      g: 'a', cel: '' },
+    { cod: 'ANZT',  n: 'Alba Natalia Zambrana Torres',        eq: 'Potosí',      rol: 'Asesora',      g: 'a', cel: '65487106' },
     { cod: 'ACG',   n: 'Adriana Copa Gonzales',               eq: 'Potosí',      rol: 'Freelancer',   g: 'a', cel: '' },
     { cod: 'ADMH',  n: 'Ana Daniela Mercado Huanaco',         eq: 'Potosí',      rol: 'Freelancer',   g: 'a', cel: '' },
     { cod: 'CAND',  n: 'Claudia Andrea Negrete Delgado',      eq: 'Potosí',      rol: 'Freelancer',   g: 'a', cel: '' },
