@@ -29,7 +29,7 @@
    y no importa qué cuentas de Google tenga el teléfono. */
 (function () {
   var BASE = 'https://script.google.com/macros/s/AKfycbzvVTtbBcZL9ROmPY4CnPz6J_wIm0cJZbmjr9wdtDhyfYz5Z_FbF3kUq01XORqfQORUJQ/exec';
-  var q = new URLSearchParams(location.search), p = new URLSearchParams(), escucho = q.get('v') === 'escucho';
+  var q = new URLSearchParams(location.search), p = new URLSearchParams(), escucho = q.get('v') === 'escucho' || q.get('vista') === 'escucho';
   p.set('vista', escucho ? 'escucho' : 'calificar');
   if (escucho) p.set('s', /^p/i.test(q.get('s') || '') ? 'potosi' : 'sucre');
   var a = (q.get('a') || '').replace(/[^A-Za-z0-9Ññ]/g, '').toUpperCase().slice(0, 10);

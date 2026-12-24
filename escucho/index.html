@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Te escuchamos · Instituto Técnico CCA</title>
+<meta name="description" content="Cuéntanos tu reclamo o sugerencia.">
+<meta property="og:title" content="Te escuchamos · Instituto Técnico CCA">
+<meta property="og:description" content="Cuéntanos tu reclamo o sugerencia.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2D4E89">
+<style>
+  html,body{margin:0;height:100%;background:#EEF2F8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1B2433}
+  #marco{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:transparent}
+  #espera{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;box-sizing:border-box}
+  #espera p{margin:6px 0}
+</style>
+</head>
+<body>
+<div id="espera"><div>
+  <p id="titulo" style="font-size:19px;font-weight:700">Abriendo el formulario…</p>
+  <p style="font-size:15px;color:#55627A">Tarda unos segundos. No cierres esta página.</p>
+</div></div>
+<iframe id="marco" title="Formulario de atención del Instituto CCA" allow="clipboard-write"></iframe>
+<script>
+/* «Escucho sugerencias»: página propia, separada de la calificación (24/12/2026).
+   /escucho/?s=<sucre|potosi>&a=<asesor>
+   El formulario del CRM va dentro de esta página: Android ya no lo abre con la app de Drive
+   y no importa qué cuentas de Google tenga el teléfono. */
+(function () {
+  var BASE = 'https://script.google.com/macros/s/AKfycbzvVTtbBcZL9ROmPY4CnPz6J_wIm0cJZbmjr9wdtDhyfYz5Z_FbF3kUq01XORqfQORUJQ/exec';
+  var q = new URLSearchParams(location.search), p = new URLSearchParams(), escucho = true;
+  p.set('vista', escucho ? 'escucho' : 'calificar');
+  if (escucho) p.set('s', /^p/i.test(q.get('s') || '') ? 'potosi' : 'sucre');
+  var a = (q.get('a') || '').replace(/[^A-Za-z0-9Ññ]/g, '').toUpperCase().slice(0, 10);
+  if (a) p.set('a', a);
+  if (!escucho && q.get('t')) p.set('t', '1');
+  if (escucho) { document.title = 'Te escuchamos · Instituto Técnico CCA'; document.getElementById('titulo').textContent = 'Abriendo «Te escuchamos»…'; }
+  var marco = document.getElementById('marco');
+  marco.credentialless = true;   // sin las cuentas de Google del teléfono: con varias salía «No se pudo abrir el archivo»
+  marco.src = BASE + '?' + p.toString();
+})();
+</script>
+</body>
+</html>
