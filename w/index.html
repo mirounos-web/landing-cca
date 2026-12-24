@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abrir WhatsApp · Instituto Técnico CCA</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#EEF2F8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1B2433;text-align:center}
+  main{padding:20px;max-width:420px}p{line-height:1.5}
+  a{display:block;margin:12px 0;padding:16px;border-radius:12px;font-weight:700;text-decoration:none;background:#1F7A3D;color:#fff}
+  a.dos{background:#fff;color:#1F7A3D;border:1.5px solid #1F7A3D}a{cursor:pointer}textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.5;padding:12px;border:1px solid #C9D2E0;border-radius:12px}[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <p id="txt" style="font-size:19px;font-weight:700">Abriendo el chat del cliente…</p>
+  <div id="ops" hidden><a id="uno">Abrir el chat</a><a id="dos" class="dos">Abrir de otra forma</a><p>El mensaje ya va escrito. Solo revisa y toca enviar.</p></div>
+  <div id="datos" hidden><textarea id="caja" readonly rows="9" aria-label="Datos del cliente"></textarea><a id="cop" role="button" tabindex="0">Copiar los datos</a><a id="wg" class="dos">Elegir el grupo en WhatsApp</a></div>
+</main>
+<script>
+/* Botones del correo de visitas (23/12/2026)
+   /w/#<código de visita>.<número>/<mensaje>  abre el chat del cliente y marca la visita como «Enviada» en el CRM
+   /w/#g/<datos>                              datos del cliente para copiar o enviar a un grupo
+   Lo que va después de # no sale hacia esta página. Al CRM solo se le envía el código de la visita. */
+(function () {
+  var CRM = 'https://script.google.com/macros/s/AKfycbzvVTtbBcZL9ROmPY4CnPz6J_wIm0cJZbmjr9wdtDhyfYz5Z_FbF3kUq01XORqfQORUJQ/exec';
+  var $ = function (i) { return document.getElementById(i); }, h = location.hash;
+  var movil = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  var lee = function (t) { try { return decodeURIComponent(t); } catch (e) { return t; } };
+  if (h.slice(0, 3) === '#g/') {
+    var d = lee(h.slice(3)); document.title = 'Datos del cliente · Instituto Técnico CCA';
+    $('txt').textContent = 'Datos del cliente para el grupo'; $('datos').hidden = false; $('caja').value = d;
+    $('wg').href = (movil ? 'https://wa.me/?text=' : 'https://web.whatsapp.com/send?text=') + encodeURIComponent(d);
+    $('cop').onclick = function () {
+      var c = $('caja'), k = false; c.focus(); c.select(); c.setSelectionRange(0, 99999);
+      try { k = document.execCommand('copy'); } catch (e) {}
+      $('cop').textContent = k ? 'Datos copiados' : 'Mantén pulsado el texto y elige Copiar';
+    };
+    return;
+  }
+  var m = /^#(?:([a-z0-9]{16,40})\.)?(591[67]\d{7})\/([\s\S]*)$/.exec(h);
+  if (!m) { $('txt').textContent = 'Este enlace está incompleto. Vuelve al correo y toca otra vez el botón.'; return; }
+  var texto = encodeURIComponent(lee(m[3])), num = m[2];
+  if (m[1]) try { fetch(CRM + '?vista=calificar&enviada=' + m[1], { mode: 'no-cors', credentials: 'omit', keepalive: true }).catch(function () {}); } catch (e) {}
+  var app = 'whatsapp://send?phone=' + num + '&text=' + texto, web = 'https://web.whatsapp.com/send?phone=' + num + '&text=' + texto, wame = 'https://wa.me/' + num + '?text=' + texto;
+  $('uno').href = movil ? wame : web; $('uno').textContent = movil ? 'Abrir WhatsApp' : 'Abrir en WhatsApp Web';
+  $('dos').href = app; $('dos').textContent = movil ? 'Abrir de otra forma' : 'Abrir en el programa de WhatsApp';
+  setTimeout(function () { $('ops').hidden = false; }, 1500);
+  setTimeout(function () { if (movil) location.href = app; else location.replace(web); }, 400);
+})();
+</script>
+</body>
+</html>
