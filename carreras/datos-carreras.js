@@ -170,13 +170,51 @@ const VALOR_BASE = {
 };
 const VALOR = { base: ['beca', 'clases', 'aulas', 'flex', 'titulo', 'pilares'], mercadotecnia: ['enfoque', 'clases', 'aulas', 'flex', 'titulo', 'nuevas'] };
 
+/* ---- Lo mismo que explica el bot de WhatsApp (messenger/CarrerasWhatsApp.gs): si cambia uno, cambiar el otro ----
+   t = dónde trabajar · m = por qué elegirla (consigue empleo, emprende, ya trabaja) · mc = microcredenciales · pi = pilares en esta carrera · pr = proyecto propio */
+const TURNOS = [['Mañana', '09:00 a 12:00'], ['Tarde', '15:00 a 18:00'], ['Noche', '18:30 a 21:30']];
+const MAS = {
+  administracion: {
+    t: ['Empresas privadas e instituciones públicas', 'Bancos, cooperativas y ONG', 'Áreas de talento humano, compras y operaciones', 'Áreas comerciales, financieras y de presupuestos', 'Tu propio negocio'],
+    m: ['Las empresas buscan a quien ponga orden en personas, dinero y proyectos. Eso es lo que aprendes aquí.', 'Aprendes a crear tu plan de negocio, calcular costos y dirigirlo.', 'Lo que ya haces en tu trabajo se convierte en título, y con él puedes postular a mejores cargos.'],
+    mc: ['Oficina digital y análisis de datos', 'Operaciones, compras e inventarios', 'Finanzas para MiPyME', 'Diseño y validación de emprendimientos', 'Comercio exterior'],
+    pi: ['Hojas de cálculo, datos y automatización con IA.', '', 'Foro de liderazgo empresarial y visitas a empresas.', 'Comunicación administrativa bilingüe.', 'Gestión ética e inclusiva de personas.'],
+    pr: 'una tienda, un servicio o una marca con su plan de negocio' },
+  contaduria: {
+    t: ['Estudios contables', 'Bancos, cooperativas y aseguradoras', 'Empresas comerciales e industriales', 'Instituciones públicas', 'Tu propio estudio contable'],
+    m: ['Toda empresa debe llevar cuentas e impuestos: por eso esta profesión se necesita en todos los rubros.', 'Puedes abrir tu propio estudio contable y atender a varias empresas a la vez.', 'Sumas el título a tu experiencia con números y dominas tributación, costos y análisis financiero.'],
+    mc: ['Registro y conciliación contable', 'Costos operativos', 'Cumplimiento tributario', 'Análisis financiero', 'Gabinete contable digital'],
+    pi: ['Software contable, Excel y automatización con IA.', '', 'Aprendes a asesorar a una gerencia con números.', 'Inglés técnico para reportes.', 'Capacitaciones gratuitas a la comunidad.'],
+    pr: 'tu propio estudio de servicios contables' },
+  mercadotecnia: {
+    t: ['Agencias de publicidad y medios digitales', 'Empresas comerciales, marcas y tiendas', 'Áreas de ventas y atención al cliente', 'Investigación de mercados', 'Tu propia marca o agencia'],
+    m: ['Las empresas necesitan vender más, y buscan a quien sepa hacerlo con estrategia y redes.', 'Aprendes a crear tu marca, ponerle precio y venderla dentro y fuera de las redes.', 'Conviertes lo que ya vendes en una profesión: estrategia, campañas y resultados que se miden.'],
+    mc: ['Investigación de mercados', 'Ventas consultivas', 'Diseño de piezas comerciales', 'Campañas y medición', 'CRM y fidelización'],
+    pi: ['Marketing digital y analítica con IA.', '', 'Aprendes a dirigir equipos de ventas y presentar ideas.', 'Inglés técnico de mercadotecnia.', 'Campañas con causa social.'],
+    pr: 'tu propia marca o agencia' },
+  secretariado: {
+    t: ['Gerencias de empresas', 'Instituciones públicas, ONG y organismos', 'Hoteles y clínicas', 'Estudios profesionales', 'Tu propio servicio de asistencia y eventos'],
+    m: ['Gerencias, clínicas, hoteles e instituciones necesitan a alguien de confianza que haga que todo funcione.', 'Puedes ofrecer tus propios servicios de asistencia, protocolo y organización de eventos.', 'Ganas el título y pasas de apoyar en una oficina a un nivel ejecutivo.'],
+    mc: ['Recepción y agenda ejecutiva', 'Redacción profesional', 'Archivo físico-digital', 'Atención bilingüe', 'Eventos y protocolo'],
+    pi: ['Oficina digital y agenda inteligente con IA.', '', 'Aprendes a representar a la gerencia con seguridad.', 'Inglés empresarial e idioma originario.', 'Organización y cuidado del medio ambiente.'],
+    pr: 'tu propio servicio de eventos o de asistencia ejecutiva' },
+  sistemas: {
+    t: ['Empresas de software', 'Bancos y cooperativas', 'Instituciones públicas', 'Tiendas y servicios de tecnología', 'Tu propio emprendimiento digital'],
+    m: ['Hoy toda empresa depende de la tecnología, y necesita a quien la cree, la conecte y la cuide.', 'Puedes crear tu propia app, vender páginas web o abrir tu servicio técnico.', 'Ganas el título y pasas de dar soporte a desarrollar software.'],
+    mc: ['Soporte y mantenimiento', 'Desarrollo web', 'Datos SQL y respaldo', 'Redes y seguridad', 'Aplicaciones móviles'],
+    pi: ['IA aplicada a la programación y Hackatón CCA.', '', 'Lideras equipos en el Hackatón.', 'Inglés técnico y para negocios.', 'Alfabetización digital y reciclaje tecnológico.'],
+    pr: 'tu propia app, página web o servicio tecnológico' }
+};
+const PILARES = [[13, 'Tecnología', 'Manejo de Paquetes, Google Workspace e inteligencia artificial.'], [7, 'Emprendimiento', 'Primer año lo investigas, segundo lo creas y tercero lo ejecutas. Lo presentas en ferias y en el CCA Innova Lab.'],
+  [2, 'Liderazgo', 'Oratoria y debate.'], [5, 'Idiomas', ''], [14, 'Responsabilidad social', '']];
+
 const RUTA = [
   { anio: '1.er año', cargo: 'Asistente', lema: 'Empiezas con bases sólidas', proyecto: 'Tu proyecto propio: lo investigas',
     puntos: ['Nivelación de 4 semanas para empezar parejo', 'Manejo de Paquetes y materias oficiales', 'Clínicas de tu carrera y eventos CCA', 'Microcredenciales'] },
   { anio: '2.º año', cargo: 'Analista', lema: 'Ganas experiencia laboral', proyecto: 'Tu proyecto propio: lo creas',
-    puntos: ['Pasantía laboral', 'Google Workspace', 'Electiva de especialización: eliges una', 'Encuentro con empleadores'] },
+    puntos: ['Pasantía laboral', 'Google Workspace', '1 materia electiva', 'Encuentro con empleadores'] },
   { anio: '3.er año', cargo: 'Coordinador', lema: 'Te insertas en el trabajo', proyecto: 'Tu proyecto propio: lo ejecutas',
-    puntos: ['Práctica laboral', 'Inteligencia artificial aplicada a tu carrera', 'Inglés para Negocios', 'Taller de empleabilidad y modalidad de graduación'] }
+    puntos: ['Práctica laboral', 'Inteligencia artificial aplicada a tu carrera', 'Inglés para Negocios', '1 materia electiva', 'Taller de empleabilidad y modalidad de graduación'] }
 ];
 
 const TEST = [
@@ -192,11 +230,11 @@ const URL_BACKEND_LEADS = EN_PRUEBA ? '' : 'https://script.google.com/macros/s/A
 let sedeActiva = 'sucre';
 const INVERSION = { mensual: '360', cuotas: '30', regMensual: '400', inscripcion: '200', contado: '9720', regContado: '10690' };   // respaldo; el valor vigente llega del CRM
 const CURSOS = CARRERAS.map(function (c) {
-  return { cat: 'Carreras', marca: '', sede: 'sucre', nombre: c.nombre, modalidad: 'Presencial', duracion: '3 años', horario: 'turnos de mañana, tarde y noche', precio: '', inicio: '', puntos: c.habilidades, id: c.id };
+  return { cat: 'Carreras', marca: '', sede: 'sucre', nombre: c.nombre, modalidad: 'Presencial', duracion: '3 años', horario: 'turnos de mañana de 09:00 a 12:00, tarde de 15:00 a 18:00 y noche de 18:30 a 21:30', precio: '', inicio: '', puntos: c.habilidades, id: c.id };
 });
 const DETALLES_CURSO = {};
 CARRERAS.forEach(function (c) {
-  DETALLES_CURSO[c.nombre] = { perfil: INFO[c.id].pp, gancho: INFO[c.id].g, destrezas: INFO[c.id].h, cargos: c.cargos, perfilEgreso: c.habilidades.join(', ') + '.', dirigidoA: c.ideal, contenido: c.malla,
-    requisitos: ['título de bachiller', 'carnet de identidad', 'certificado de nacimiento', 'si eres BTH, también tu certificado de BTH; todo en fotocopia simple y dentro de un folder'],
+  DETALLES_CURSO[c.nombre] = { perfil: INFO[c.id].pp, gancho: INFO[c.id].g, destrezas: INFO[c.id].h, cargos: c.cargos, trabajo: MAS[c.id].t, perfilEgreso: c.habilidades.join(', ') + '.', dirigidoA: c.ideal, contenido: c.malla,
+    requisitos: ['título de bachiller', 'carnet de identidad', 'certificado de nacimiento', 'si eres BTH, también tu certificado de BTH; todo en fotocopia simple y dentro de un fólder amarillo con nepaco'],
     certificacion: 'Al terminar recibes tu título en Provisión Nacional con Resolución Ministerial, y cada año un cargo certificado: Asistente, Analista y Coordinador.' };
 });

@@ -672,7 +672,7 @@
   }
   ['pointerup', 'touchend', 'click'].forEach(function (t) { document.addEventListener(t, desbloquearAudio, { capture: true, passive: true }); });
   function cargarMapa() {
-    if (!mapaVoz) mapaVoz = fetch(RUTA_VOZ + 'frases.json?v=20261216a').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function () { mapaVoz = null; return {}; });
+    if (!mapaVoz) mapaVoz = fetch(RUTA_VOZ + 'frases.json?v=20261227a').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function () { mapaVoz = null; return {}; });
     return mapaVoz;
   }
   if (ttsFalla) cargarMapa();
@@ -686,7 +686,7 @@
     return (t.match(/[^.!?¿¡]+[.!?…]*|[¿¡][^?!]+[?!]/g) || [t]).map(function (f) { return f.trim(); }).filter(function (f) { return /[a-z0-9áéíóúñ]/i.test(f); });
   }
   function pedazo(r) {                   // solo baja los segundos que va a decir
-    return fetch(RUTA_VOZ + 'voz.mp3?v=20261216a', { headers: { Range: 'bytes=' + r[0] + '-' + (r[0] + r[1] - 1) } }).then(function (x) {
+    return fetch(RUTA_VOZ + 'voz.mp3?v=20261227a', { headers: { Range: 'bytes=' + r[0] + '-' + (r[0] + r[1] - 1) } }).then(function (x) {
       if (!x.ok) throw new Error(x.status);
       return x.arrayBuffer().then(function (b) { return x.status === 206 ? b : b.slice(r[0], r[0] + r[1]); });
     });
@@ -1237,9 +1237,9 @@
     contexto = c; ultimoTema = { tipo: 'curso', c: c };
     var d = detalles(c.nombre), intro = 'Este es tu perfil profesional en ' + titulo(c.nombre) + '. ' + d.gancho;
     burbujaBot(intro);
-    fichaCurso(c, [['🎓', 'Tu perfil profesional', d.perfil], ['📈', 'Cada año subes un cargo', cargosDe(c).join('\n'), 'lineas']]
+    fichaCurso(c, [['🎓', 'Tu perfil profesional', d.perfil], ['💼', 'Dónde puedes trabajar', d.trabajo.join('\n'), 'lineas'], ['📈', 'Cada año subes un cargo', cargosDe(c).join('\n'), 'lineas']]
       .concat(d.destrezas.map(function (h) { return ['✅', h[1], h[2]]; })));
-    hablar(intro + ' ' + d.perfil + ' Cada año subes un cargo. ' + cargosDe(c).join(' ') + ' Vas a destacar en: ' + d.destrezas.map(function (h) { return h[1].toLowerCase(); }).join(', ') + '. ¿Quieres ver las materias de cada año?');
+    hablar(intro + ' ' + d.perfil + ' Puedes trabajar en: ' + d.trabajo.map(function (t) { return t.charAt(0).toLowerCase() + t.slice(1); }).join('; ') + '. Cada año subes un cargo. ' + cargosDe(c).join(' ') + ' Vas a destacar en: ' + d.destrezas.map(function (h) { return h[1].toLowerCase(); }).join(', ') + '. ¿Quieres ver las materias de cada año?');
     setTimeout(function () { opciones(opsCurso(c, false, true)); }, 250);
   }
   function opPerfil(c) { return { t: 'Perfil profesional y cargos', sub: 'En qué vas a trabajar y tu cargo de cada año', ic: '🎓', fn: function () { burbujaYo('Perfil profesional y cargos'); pensar(function () { mostrarPerfil(c); }); } }; }
@@ -1297,7 +1297,7 @@
     if (it.inscribir) { return inscribir(c); }
     if (it.porque) { return presentarCurso(c); }
     if (it.precio) partes.push('La inversión para ' + n + ' es: ' + c.precio + '. Puedes pagar con QR desde tu celular o en oficinas: dime «quiero inscribirme» y te reservo el precio promocional.');
-    if (it.horario) partes.push(c.horario ? 'Hay ' + c.horario + '. ' + nombreAsesor() + ' te confirma los horarios disponibles.' : 'El horario de ' + n + ' te lo confirma ' + nombreAsesor() + ' según el grupo disponible.');
+    if (it.horario) partes.push(c.horario ? 'Hay ' + c.horario + '. Tú eliges el que te acomode.' : 'El horario de ' + n + ' te lo confirma ' + nombreAsesor() + ' según el grupo disponible.');
     if (it.inicio) partes.push('Las clases de ' + n + ' empiezan en febrero de 2027 y las inscripciones ya están abiertas. Las primeras 4 semanas son de nivelación.');
     if (it.contenido) return mostrarModulos(c);
     if (it.requisitos) partes.push('Requisitos: ' + ((d && d.requisitos) ? d.requisitos.join('; ') : 'fotocopia de carnet de identidad vigente y comprobante de pago de la primera cuota') + '.');
@@ -1344,7 +1344,7 @@
         decir('¡Buenísimo! Si eres bachiller BTH, la convalidación de tus notas es 100 % gratuita y entras directo a segundo año. Solo trae tu certificado de BTH junto a tus documentos. ' + (contexto ? 'Así empiezas ' + titulo(contexto.nombre) + ' en segundo año. ¿Te reservo un cupo?' : '¿A qué carrera quieres entrar?'));
         return opciones([opOferta(), opInscribir(contexto), opWhatsApp(contexto, 'Sofía (BTH)')]);
       case 'licenciatura':
-        decir('Al terminar puedes seguir a la licenciatura con la UPI de Panamá y otras universidades en convenio. Además sales con un diplomado internacional apostillado por la UPI.');
+        decir('Al terminar puedes seguir a la licenciatura con la UPI de Panamá y otras universidades en convenio. También hay un diplomado internacional en tu área, apostillado por la UPI. ' + nombreAsesor() + ' te explica los detalles.');
         return opciones([opWhatsApp(contexto), opOferta()]);
       case 'examen':
         decir('No hay examen: el ingreso es libre. Las primeras 4 semanas son de nivelación para que empieces con buena base. 😊');
@@ -1404,8 +1404,8 @@
       decir('Las 5 carreras tienen el mismo precio: ' + (cursos()[0] || {}).precio + '.');
       return mostrarOferta('¿Cuál te interesa? Tócala y te cuento todo 👇');
     }
-    if (it.horario || it.inicio) { decir('Las clases empiezan en febrero de 2027 y hay turnos de mañana, tarde y noche.'); return mostrarOferta('¿Qué carrera te interesa? Elige aquí 👇'); }
-    if (it.requisitos) { decir('Para inscribirte necesitas título de bachiller, carnet de identidad y certificado de nacimiento, en fotocopia simple y dentro de un folder. Si eres BTH, también tu certificado de BTH.'); return opciones([opInscribir(contexto), opWhatsApp(contexto)]); }
+    if (it.horario || it.inicio) { decir('Las clases empiezan en febrero de 2027 y hay turnos de mañana de 09:00 a 12:00, tarde de 15:00 a 18:00 y noche de 18:30 a 21:30.'); return mostrarOferta('¿Qué carrera te interesa? Elige aquí 👇'); }
+    if (it.requisitos) { decir('Para inscribirte necesitas título de bachiller, carnet de identidad y certificado de nacimiento, en fotocopia simple y dentro de un fólder amarillo con nepaco. Si eres BTH, también tu certificado de BTH.'); return opciones([opInscribir(contexto), opWhatsApp(contexto)]); }
     if (gen) return respuestaGeneral(gen);
     ultimoTema = { tipo: 'nada' };
     decir('Mmm, no te entendí bien 😅. Pregúntame por una carrera, por ejemplo "¿qué materias tiene Sistemas?" o "¿cuánto cuesta Contaduría?". O si prefieres, te paso con ' + nombreAsesor() + '.');

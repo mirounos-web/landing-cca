@@ -36,6 +36,12 @@
     $('#pGancho').textContent = f.g; $('#pTexto').textContent = f.pp;
     $('#pHab').innerHTML = f.h.map(function (x) { return '<li>' + ic(x[0]) + '<div><h3>' + x[1] + '</h3><p>' + x[2] + '</p></div></li>'; }).join('');
     $('#vLista').innerHTML = (VALOR[c.id] || VALOR.base).map(function (k) { const v = VALOR_BASE[k]; return '<li><span class="med" style="--n:' + v[0] + '" aria-hidden="true"></span><h3>' + v[1] + '</h3><p>' + v[2] + '</p></li>'; }).join('');
+    const x = MAS[c.id], li = function (y) { return '<li>' + y + '</li>'; }, min = function (y) { return /^.[a-zñáéíóú]/.test(y) ? y.charAt(0).toLowerCase() + y.slice(1) : y; }, motivos = ['Si buscas empleo', 'Si quieres emprender', 'Si ya trabajas'];
+    $('#tLista').innerHTML = x.t.map(li).join('');
+    $('#tMotivo').innerHTML = x.m.map(function (y, i) { return '<div><dt>' + motivos[i] + '</dt><dd>' + y + '</dd></div>'; }).join('');
+    $('#eCargos').innerHTML = c.cargos.map(function (y, i) { return '<span>' + RUTA[i].anio + ': ' + (i ? RUTA[i].cargo + ' en ' + min(y) : /^Asistente/.test(y) ? y : 'Asistente ' + (c.id === 'sistemas' ? 'en ' : 'de ') + min(y)) + '</span>'; }).join('');
+    $('#eMicro').textContent = x.mc.map(function (y, i) { return i ? min(y) : y; }).join('; ') + '.';
+    $('#pLista').innerHTML = PILARES.map(function (y, i) { return '<li><span class="ico" style="--n:' + y[0] + '" aria-hidden="true"></span><h3>' + y[1] + '</h3><p>' + (i === 1 ? 'Sales con ' + x.pr + '. ' : '') + [y[2], x.pi[i]].filter(Boolean).join(' ') + '</p></li>'; }).join('');
     $('#mExtra').innerHTML = c.extra.map(function (x) { return '<li>' + x + '</li>'; }).join('');
     anio(0);
     if (bajar) {
@@ -57,6 +63,8 @@
   });
   $('#cursos').addEventListener('click', function (e) { const b = e.target.closest('.vano'); if (b) elegir(b.dataset.id, true); });
   $('#fSofia').addEventListener('click', function () { if (window.SofiaCCA) window.SofiaCCA.presentar(actual.nombre); else abrirWhatsApp(); });
+
+  $('#fTurnos').innerHTML = TURNOS.map(function (t) { return '<li><b>' + t[0] + '</b><span class="cifra">' + t[1] + '</span></li>'; }).join('');
 
   /* ---- test ---- */
   let resp = [];
@@ -107,7 +115,8 @@
 
   /* ---- WhatsApp y formulario (llega a LEADS del CRM con el asesor del enlace) ---- */
   function abrirWhatsApp(nombre) {
-    const t = 'Hola' + (contacto.nombre ? ' ' + contacto.nombre : '') + ', ' + (nombre ? 'soy ' + nombre + '. ' : '') + 'me interesa la carrera de ' + actual.nombre + ' en Sucre. ¿Me das más información?';
+    // Quien llega desde el bot (?o=bot) ya leyó la información: vuelve pidiendo un asesor, no la explicación otra vez
+    const t = 'Hola' + (contacto.nombre ? ' ' + contacto.nombre : '') + ', ' + (nombre ? 'soy ' + nombre + '. ' : '') + (Q.get('o') === 'bot' ? 'ya revisé la página de la carrera de ' + actual.nombre + '. Quiero hablar con un asesor.' : 'me interesa la carrera de ' + actual.nombre + ' en Sucre. ¿Me das más información?');
     const u = 'https://wa.me/591' + contacto.numero + '?text=' + encodeURIComponent(t);
     if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) location.href = u; else window.open(u, '_blank', 'noopener');   // dentro de WhatsApp no se abren ventanas nuevas
   }
@@ -118,7 +127,7 @@
       '<label for="mNombre">Nombre y apellidos</label><input id="mNombre" autocomplete="name" maxlength="80">' +
       '<label for="mCelular">Celular con WhatsApp</label><input id="mCelular" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="Ej. 71234567">' +
       '<label for="mCurso">Carrera</label><select id="mCurso">' + CARRERAS.map(function (c) { return '<option' + (c === actual ? ' selected' : '') + '>' + c.nombre + '</option>'; }).join('') + '</select>' +
-      '<label for="mTurno">Turno que prefieres</label><select id="mTurno"><option>Mañana</option><option>Tarde</option><option>Noche</option><option selected>Todavía no sé</option></select>' +
+      '<label for="mTurno">Turno que prefieres</label><select id="mTurno">' + TURNOS.map(function (t) { return '<option value="' + t[0] + '">' + t[0] + ', de ' + t[1] + '</option>'; }).join('') + '<option selected>Todavía no sé</option></select>' +
       '<label class="check"><input type="checkbox" id="mBth"' + (bth ? ' checked' : '') + '><span>Soy bachiller BTH y quiero convalidar mis notas</span></label>' +
       '<p class="error" id="avisoModal" role="alert" hidden></p><button class="btn btn-sol" id="btnEnviarModal">Enviar mis datos</button><p class="priv">Solo usamos tus datos para atender tu consulta.</p></form>';
     $('#fLead').addEventListener('submit', enviar);
