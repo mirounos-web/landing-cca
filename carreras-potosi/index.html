@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carreras 2027 · Instituto Tecnológico CCA · Potosí</title>
+<meta name="description" content="Estudia una carrera de 3 años en Potosí: Administración de Empresas, Contaduría General, Diseño Gráfico, Informática Industrial o Secretariado Ejecutivo.">
+<meta property="og:title" content="Elige tu carrera y titúlate en 3 años · Instituto Tecnológico CCA Potosí">
+<meta property="og:description" content="Cinco carreras en Potosí, con un cargo certificado cada año. Clases desde marzo de 2027.">
+<meta property="og:image" content="https://mirounos-web.github.io/landing-cca/carreras-potosi/img/compartir.jpg">
+<meta name="theme-color" content="#00294D">
+<link rel="icon" href="img/cca-color.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;800;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css?v=20261230b">
+</head>
+<body>
+<header><div class="w">
+  <a href="#inicio" aria-label="Inicio"><img src="img/cca-blanco.webp" alt="Instituto Tecnológico CCA, sede Potosí" width="88" height="46"></a>
+  <nav aria-label="Secciones"><a href="#perfil">Perfil</a><a href="#trabajo">Trabajo</a><a href="#materias-ano">Materias</a><a href="#egreso">Certificados</a><a href="#inversion">Inversión</a><a href="#requisitos">Requisitos</a><a href="#test">Test</a></nav>
+  <button class="btn btn-sol" data-inscribir>Inscribirme</button>
+</div></header>
+
+<main>
+<section class="patio portada" id="inicio"><div class="w">
+  <div class="intro">
+    <h1><span>Elige tu carrera.</span> <span class="s">Titúlate en 3 años.</span></h1>
+    <p>Las clases empiezan en marzo de 2027 en Potosí, en turnos de mañana, tarde y noche. Las primeras 4 semanas son de nivelación gratuita.<span class="asesor" id="asesor" hidden></span> <a href="#test">¿No sabes cuál elegir? Haz el test</a></p>
+  </div>
+  <div class="arcada" id="cursos" role="group" aria-label="Elige una carrera"></div>
+</div></section>
+
+<section class="ficha" id="carrera"><div class="w">
+  <div class="tx">
+    <h2 id="fNombre"></h2>
+    <p class="frase" id="fFrase"></p><p class="sobre" id="fSobre"></p>
+    <dl class="datos"><div><dt>Inicio</dt><dd>Marzo de 2027</dd></div><div><dt>Duración</dt><dd>3 años, presencial</dd></div><div><dt>Carga horaria</dt><dd>3.600 horas</dd></div></dl>
+    <h3 class="tt">Elige tu turno</h3>
+    <ul class="turnos" id="fTurnos"></ul>
+    <div class="acc"><button class="btn btn-noche" data-inscribir>Inscribirme a esta carrera</button><button class="btn btn-borde" id="fSofia">Preguntar a Sofía</button></div>
+  </div>
+  <div class="retrato"><img class="p" id="fFoto" alt="" width="445" height="730"></div>
+</div></section>
+
+<nav class="recorrido" aria-label="Tu carrera paso a paso"><div class="w">
+  <h2>Revisa tu carrera en orden</h2>
+  <ol><li><a href="#conoce">De qué trata</a></li><li><a href="#perfil">Tu perfil</a></li><li><a href="#trabajo">Dónde trabajar</a></li><li><a href="#materias-ano">Materias por año</a></li><li><a href="#egreso">Certificados y título</a></li><li><a href="#beca">Tu curso beca</a></li><li><a href="#inversion">Inversión</a></li><li><a href="#requisitos">Requisitos</a></li></ol>
+</div></nav>
+
+<section class="conoce" id="conoce"><div class="w">
+  <h2 id="cTitulo"></h2>
+  <div class="bloque intro-c"><span class="ico fondo" style="--n:0" aria-hidden="true"></span><div><h3>Introducción</h3><div id="cIntro"></div></div></div>
+  <div class="par">
+    <div class="bloque"><span class="ico fondo" style="--n:1" aria-hidden="true"></span><div><h3>Objetivo</h3><div id="cObj"></div></div></div>
+    <div class="bloque"><span class="ico fondo" style="--n:2" aria-hidden="true"></span><div><h3>Dirigido a</h3><ul id="cPub"></ul></div></div>
+  </div>
+</div></section>
+
+<section class="patio perfil" id="perfil"><div class="w">
+  <div class="cab">
+    <p class="rot"><span class="ico" style="--n:3" aria-hidden="true"></span>Tu perfil profesional</p>
+    <h2 id="pGancho"></h2>
+    <p id="pTexto"></p>
+    <button class="btn btn-sol" data-inscribir>Quiero este perfil</button>
+  </div>
+  <ul class="hab" id="pHab"></ul>
+</div></section>
+
+<section class="trabajo" id="trabajo"><div class="w">
+  <div>
+    <h2>Dónde puedes trabajar</h2>
+    <ul id="tLista"></ul>
+  </div>
+  <dl id="tMotivo"></dl>
+</div></section>
+
+<section class="ruta" id="materias-ano"><div class="w">
+  <h2>Cada año subes un cargo</h2>
+  <p class="lead">En CCA no esperas 3 años para trabajar: cada año sales con un cargo certificado que ya puedes poner en tu hoja de vida.</p>
+  <ol class="gradas" id="gradas"></ol>
+  <div class="malla">
+    <img class="foto" id="mFoto" alt="" loading="lazy">
+    <div>
+      <h3 id="mTitulo"></h3>
+      <div class="pest" role="tablist" aria-label="Año" id="pest"></div>
+      <ol class="materias" id="materias" role="tabpanel" aria-labelledby="pest0"></ol>
+      <div class="dos"><h4>Cursos opcionales con 20 % de descuento por estudiar aquí</h4><ul id="mExtra"></ul></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="egreso" id="egreso"><div class="w">
+  <div class="arco"><img id="ePlan" alt="" loading="lazy" width="1000" height="663"></div>
+  <div>
+    <h2>Con qué sales del CCA</h2>
+    <dl>
+      <div><dt>Título en Provisión Nacional</dt><dd>Con Resolución Ministerial 0368/2024, válido en toda Bolivia.</dd></div>
+      <div><dt>Un certificado cada año</dt><dd>Asistente al terminar 1.er año, Analista en 2.º y Coordinador en 3.º.</dd></div>
+      <div><dt>Pasantía y práctica laboral</dt><dd>Pasantía en 2.º año, de 80 a 240 horas, y práctica laboral en 3.º, de 360 a 420 horas. Recibes un certificado del CCA y la constancia de la empresa.</dd></div>
+      <div id="eConvenio"><dt>Convenios para tu práctica</dt><dd>AAPOS (Administración Autónoma para Obras Sanitarias Potosí) y Empresa Metalúrgica Tankani.</dd></div>
+      <div><dt>Diplomado internacional</dt><dd>Posgradual, de 300 horas, con la Universidad UPI de Panamá. Es opcional, al egresar.</dd></div>
+      <div><dt>Camino a la licenciatura</dt><dd>Puedes continuar 2 años más con la Universidad UPI de Panamá.</dd></div>
+    </dl>
+  </div>
+</div></section>
+
+<section class="patio pilares" id="pilares"><div class="w">
+  <h2>Los 5 pilares que te hacen diferente</h2>
+  <p class="lead">Además de las materias de tu carrera, te formas en lo que las empresas y los clientes también valoran.</p>
+  <ul id="pLista"></ul>
+</div></section>
+
+<section class="valor" id="valor"><div class="w">
+  <h2>Por qué estudiar en el CCA Potosí</h2>
+  <ul id="vLista"></ul>
+</div></section>
+
+<section class="becas" id="beca"><div class="w">
+  <div><h2>Tu beca de bienvenida</h2><p>Si ingresas en 2027, eliges <b>un curso de esta lista</b> con la colegiatura becada al 100 %. Tu asesora te explica cómo funciona la certificación.</p><button class="btn btn-noche" data-inscribir>Quiero mi curso beca</button></div>
+  <dl id="bLista"></dl>
+</div></section>
+
+<section class="bth"><div class="w">
+  <h2>¿Saliste con BTH? Entras directo a 2.º año</h2>
+  <p>Lo que aprendiste en el colegio vale. Si tienes tu Bachillerato Técnico Humanístico, ingresas a segundo año y te titulas en 2 años.</p>
+  <button class="btn btn-noche" data-inscribir data-bth>Soy BTH, quiero entrar a 2.º año</button>
+</div></section>
+
+<section class="pagar" id="inversion"><div class="w">
+  <div>
+    <h2>Cuánto cuesta estudiar</h2>
+    <div class="precio" id="precio"></div>
+  </div>
+  <div>
+    <h2>Cómo te inscribes</h2>
+    <ol class="pasos">
+      <li><b>Déjanos tus datos</b><span>Te escribe un asesor por WhatsApp y resuelve tus dudas.</span></li>
+      <li><b>Junta tus documentos</b><span>Son dos fotocopias simples. <a href="#requisitos">Mira cuáles son</a>.</span></li>
+      <li><b>Asegura tu lugar</b><span>Paga con QR desde tu celular o en nuestras oficinas y envía la foto de tu comprobante.</span></li>
+    </ol>
+    <button class="btn btn-sol" data-inscribir>Dejar mis datos</button>
+  </div>
+</div></section>
+
+<section class="requisitos" id="requisitos"><div class="w">
+  <div>
+    <h2>Qué necesitas para entrar</h2>
+    <p class="lead">Dos fotocopias simples y ya puedes inscribirte.</p>
+    <p class="bth-req"><b>¿Eres BTH?</b> Trae también tu certificado de Bachiller Técnico Humanístico.</p>
+    <button class="btn btn-noche" data-inscribir>Inscribirme</button>
+  </div>
+  <div class="folder">
+    <ol><li>Cédula de identidad vigente</li><li>Diploma de bachiller</li></ol>
+    <details><summary>Mi diploma está en trámite</summary><p>Te recibimos provisionalmente por 6 meses, sin prórroga, con tu libreta escolar electrónica o tu certificado de estudios original del último curso de secundaria aprobado.</p></details>
+    <details><summary>Vengo de otro país</summary><p>Presentas en un máximo de 6 meses: fotocopia de tu cédula de extranjería vigente, fotocopia de tu pasaporte con visa vigente (con el original para verificarla) y tu diploma de bachiller o su equivalente legalizado.</p></details>
+  </div>
+</div></section>
+
+<section class="patio test" id="test"><div class="w">
+  <div><h2>¿No sabes cuál va contigo?</h2><p>Responde cuatro preguntas rápidas y te decimos qué carrera se parece más a ti.</p></div>
+  <div class="caja-test" id="cajaTest" aria-live="polite"></div>
+</div></section>
+
+<section class="saber" id="preguntas"><div class="w">
+  <div>
+    <h2>Lo que más nos preguntan</h2>
+    <div class="faq">
+      <details open><summary>¿Y si no recuerdo lo del colegio?</summary><p>No te preocupes. Las primeras cuatro semanas son de nivelación gratuita, para que todos empiecen con la misma base, y tienes seguimiento personalizado.</p></details>
+      <details><summary>Trabajo. ¿Puedo estudiar igual?</summary><p>Sí. Eliges el turno que te acomode: mañana de 09:00 a 12:00, tarde de 15:00 a 18:00 o noche de 18:30 a 21:30.</p></details>
+      <details><summary>¿Cuándo empiezan las clases?</summary><p>En marzo de 2027. Tu asesora te confirma el día exacto según el calendario académico.</p></details>
+      <details><summary>¿Cómo se aprende?</summary><p>Con proyectos reales desde 1.er año, pasantía en 2.º y práctica laboral en 3.º. Lo llamamos Modelo educativo CCA 360°.</p></details>
+      <details><summary>¿Es virtual o presencial?</summary><p>Presencial, en Potosí, durante 3 años: 3.600 horas en total.</p></details>
+      <details><summary>¿Qué respaldo tiene el instituto?</summary><p>Más de 45.000 graduados en 30 años, Resolución Ministerial 0368/2024 y gestión de calidad ISO 21001:2018.</p></details>
+    </div>
+  </div>
+  <div class="sede">
+    <h2>Visítanos en Potosí</h2>
+    <dl>
+      <div><dt>Dirección</dt><dd>Calle Wenceslao Alba N.º 17, frente al Colegio Santa María</dd></div>
+      <div><dt>Lunes a viernes</dt><dd>08:00 a 20:00</dd></div>
+      <div><dt>Sábados</dt><dd>08:00 a 18:30</dd></div>
+    </dl>
+    <h3 class="esc" id="eqTitulo">Escríbenos por WhatsApp</h3>
+    <ul class="equipo" id="equipo"></ul>
+  </div>
+</div></section>
+
+<section class="cierre"><div class="w">
+  <h2>En tres años puedes tener tu título. Empieza en marzo.</h2>
+  <p>Cuéntanos qué carrera te interesa y tu asesora de Potosí te acompaña hasta tu primer día de clases.</p>
+  <div class="acc"><button class="btn btn-sol" data-inscribir>Inscribirme</button><button class="btn btn-wa" data-wa>Escribir por WhatsApp</button></div>
+</div></section>
+</main>
+
+<footer><div class="w"><img src="img/cca-blanco.webp" alt="" width="108" height="58"><p>Instituto Tecnológico CCA, sede Potosí. Resolución Ministerial 0368/2024. Corporación Cibernética Americana SRL.</p></div></footer>
+
+<div class="barra"><button class="btn btn-sol" data-inscribir>Inscribirme</button><button class="btn btn-wa" data-wa>WhatsApp</button></div>
+
+<div class="fondo-modal" id="fondoModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="tModal"><button class="cerrar" id="cerrarModal" aria-label="Cerrar">✕</button><div id="contenidoModal"></div></div></div>
+<div class="ventana-ins" id="inscripcion" role="dialog" aria-modal="true" aria-label="Formulario de inscripción" hidden inert><div class="tira"><b>Completa tu inscripción</b><button id="cerrarIns">Cerrar ✕</button></div><iframe id="marcoIns" title="Formulario de inscripción" allow="clipboard-write"></iframe></div>
+
+<script src="datos-carreras.js?v=20261230b"></script>
+<script src="pagina.js?v=20261230b"></script>
+<script>
+  window.CCA_AVATAR = { mejorarPagina: false, tinta: '#004C8C', tinta2: '#1D2150', sello: '#FFCF00', abajo: 24, abajoMovil: 88, segundosInvitacion: innerWidth < 700 ? 25 : 10, imgPromoWA: '', cargo: 'Asesora virtual de carreras · CCA Potosí', sinAsesor: 'MRP' };
+  window.CCA_CELULARES = {}; EQUIPO.forEach(function (x) { window.CCA_CELULARES[x.cod] = x.cel; });
+  window.CCA_ASESORES_EXTRA = EQUIPO.filter(function (x) { return ['JJGN', 'JLCM', 'JCT', 'EHA', 'ARV', 'JSMP'].indexOf(x.cod) > -1; }).map(function (x) { return { cod: x.cod, n: x.n, eq: 'Potosí', rol: 'Asesora', g: 'a', cel: x.cel }; });
+  if (EN_PRUEBA) window.CCA_AVATAR.urlVisitas = '';
+</script>
+<script src="avatar-sofia-potosi.js?v=20261230b"></script>
+</body>
+</html>
