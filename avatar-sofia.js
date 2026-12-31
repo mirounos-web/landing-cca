@@ -43,6 +43,12 @@
     { cod: 'LGN',   n: 'Lizeth Garcia Nicasio',               eq: 'Potosí',      rol: 'Asesora',      g: 'a', cel: '' },
     { cod: 'RBO',   n: 'Rosa Bonifas Ortiz',                  eq: 'Potosí',      rol: 'Asesora',      g: 'a', cel: '' },
     { cod: 'ANZT',  n: 'Alba Natalia Zambrana Torres',        eq: 'Potosí',      rol: 'Asesora',      g: 'a', cel: '65487106' },
+    { cod: 'JJGN',  n: 'Jhaneth Garcia Nicasio',              eq: 'Potosí',      rol: 'Asesora',      g: 'a', cel: '62378299', soloLink: true },
+    { cod: 'JLCM',  n: 'Jhosmi Cuno Mamani',                  eq: 'Potosí',      rol: 'Asesor',       g: 'o', cel: '73890864', soloLink: true },
+    { cod: 'JCT',   n: 'Jhasmine Calvetty Terceros',          eq: 'Potosí',      rol: 'Asesora',      g: 'a', cel: '75733585', soloLink: true },
+    { cod: 'EHA',   n: 'Esperanza Hidalgo Ala',               eq: 'Potosí',      rol: 'Asesora',      g: 'a', cel: '72362595', soloLink: true },
+    { cod: 'ARV',   n: 'Alejandra Rojas Villacorta',          eq: 'Potosí',      rol: 'Asesora',      g: 'a', cel: '72417779', soloLink: true },
+    { cod: 'JSMP',  n: 'Jhanneth Morales Paco',               eq: 'Potosí',      rol: 'Freelancer',   g: 'a', cel: '77114181', soloLink: true },
     { cod: 'ACG',   n: 'Adriana Copa Gonzales',               eq: 'Potosí',      rol: 'Freelancer',   g: 'a', cel: '' },
     { cod: 'ADMH',  n: 'Ana Daniela Mercado Huanaco',         eq: 'Potosí',      rol: 'Freelancer',   g: 'a', cel: '' },
     { cod: 'CAND',  n: 'Claudia Andrea Negrete Delgado',      eq: 'Potosí',      rol: 'Freelancer',   g: 'a', cel: '' },
@@ -86,7 +92,8 @@
 
   var PEQUENAS = { de: 1, del: 1, y: 1, en: 1, con: 1, a: 1, para: 1, el: 1, la: 1, las: 1, los: 1, e: 1 };
   function titulo(n) {
-    var s = String(n);
+    var s = String(n), v = ''; try { v = tituloVacacional({ nombre: s }) || (s === s.toUpperCase() && sedeActual() === 'potosi' ? nombreBonito(s) : ''); } catch (e) {}   // Potosí: nombres de la planilla, con tildes
+    if (v) return v;
     if (s !== s.toUpperCase()) return s;
     return s.toLowerCase().split(' ').map(function (w, i) {
       return (PEQUENAS[w] && i > 0) ? w : w.charAt(0).toUpperCase() + w.slice(1);
@@ -114,7 +121,7 @@
     a = porCodigo(ls('ccaAsesorAsignado'));
     var potosi = (PARAMS.get('sede') || '') === 'potosi';
     var candidatos = ASESORES.filter(function (x) {
-      return x.cel && (potosi ? x.eq === 'Potosí' : /Delta|Fénix|Elite/.test(x.eq));
+      return x.cel && !x.soloLink && (potosi ? x.eq === 'Potosí' : /Delta|Fénix|Elite/.test(x.eq));
     });
     if (!candidatos.length) candidatos = ASESORES.filter(function (x) { return x.cel; });
     if (!a || !a.cel) { a = elegir(candidatos); ls('ccaAsesorAsignado', a.cod); }
@@ -139,6 +146,7 @@
   function detalles(n) { try { return (typeof DETALLES_CURSO !== 'undefined' && DETALLES_CURSO[n]) || null; } catch (e) { return null; } }
   function urlBackend() { try { if (typeof URL_BACKEND_LEADS !== 'undefined') return URL_BACKEND_LEADS; } catch (e) {} return CFG.backend || ''; }
   function sedeActual() { try { if (typeof sedeActiva !== 'undefined') return sedeActiva; } catch (e) {} return PARAMS.get('sede') || 'sucre'; }
+  function deMiSede(c) { return (c.sede || 'sucre') === (sedeActual() === 'potosi' ? 'potosi' : 'sucre'); }
   function esCarrera(c) { return c.cat === CAT_CARRERAS; }
   function buscarPorNombre(n) { var r = null; cursos().forEach(function (c) { if (!r && normalizar(c.nombre) === normalizar(n)) r = c; }); return r; }
 
@@ -158,6 +166,8 @@
       var fa = fechaInicio(a), fb = fechaInicio(b);
       if (!esCarrera(a) && !(fa && fa >= HOY)) ka = 1;
       if (!esCarrera(b) && !(fb && fb >= HOY)) kb = 1;
+      var sa = deMiSede(a) ? 0 : 1, sb = deMiSede(b) ? 0 : 1;
+      if (sa !== sb) return sa - sb;                      // primero los de la sede que está viendo
       if (ka !== kb) return ka - kb;
       if (ka === 0) return fa - fb;                       // próximos inicios: el más cercano primero
       if (ka === 1) return (fb ? fb.getTime() : 0) - (fa ? fa.getTime() : 0); // abiertos: el más reciente primero
@@ -175,13 +185,17 @@
   // ===================== ENFOQUE DE VENTA POR CURSO =====================
   // [patrón del nombre, por qué estudiarlo, objetivo principal]
   var ENFOQUE = [
+    [/celular/, 'Todos usamos celular y, cuando falla, se busca a alguien que lo repare: es un oficio con trabajo todos los días.', 'Vas a diagnosticar y reparar celulares por dentro y por software.'],
+    [/vacacional.*(primaria|secundaria)/, 'Las vacaciones son el mejor momento para reforzar lo que cuesta y llegar con ventaja al próximo año escolar.', 'Tu hijo o hija va a repasar los temas de su grado con actividades prácticas y juegos.'],
+    [/ingles.*nino/, 'De pequeños aprenden otro idioma con naturalidad, y eso se nota en el colegio.', 'Tu hijo o hija va a presentarse, describir su mundo y conversar en inglés, aprendiendo con juegos.'],
+    [/banca y finanzas/, 'Los bancos y cooperativas prefieren a quien ya conoce cómo funciona el sector financiero.', 'Vas a actualizarte en banca y finanzas con temas que se usan en el trabajo diario.'],
     [/asistente de contabilidad/, 'Toda empresa en Bolivia necesita a alguien que lleve sus cuentas e impuestos al día, por eso es uno de los perfiles más buscados.', 'En 10 meses vas a poder trabajar como asistente contable, o llevar la contabilidad de tu propio negocio sin depender de nadie.'],
     [/ejecutivo bancario/, 'Bancos y cooperativas contratan cajeros y oficiales de crédito todo el tiempo, y prefieren a quien ya llega preparado.', 'En solo 3 meses te preparas para postular al sector financiero con práctica real de ventanilla y créditos.'],
     [/excel \+ power bi|area economica/, 'Quien domina Excel y Power BI toma decisiones con datos, y ese perfil se paga mejor.', 'Vas a construir reportes financieros y dashboards ejecutivos que impresionan a cualquier jefe.'],
     [/hardware y electronica/, 'La tecnología está en todo, y quien sabe de electrónica, hardware y robótica siempre encuentra trabajo.', 'Vas a diseñar circuitos, armar y reparar equipos y programar tus propios proyectos con Arduino.'],
     [/mantenimiento y reparacion/, 'Es un oficio con salida laboral inmediata: puedes empezar a cobrar por tus servicios desde el primer mes.', 'El objetivo es que abras tu propio servicio técnico de computadoras, impresoras y cámaras de seguridad.'],
     [/instalaciones electricas/, 'Cada casa, edificio y negocio necesita instalaciones seguras, y la domótica es el futuro del rubro.', 'Vas a hacer instalaciones bajo norma y ofrecer casas inteligentes y sistemas de seguridad.'],
-    [/manejo de paquetes/, 'Hoy cualquier trabajo de oficina exige dominar la computadora y la inteligencia artificial.', 'Vas a trabajar más rápido y mejor: documentos, Excel, Power BI, diseño y video, todo apoyado con IA.'],
+    [/manejo de paquetes/, 'Hoy cualquier trabajo de oficina exige dominar la computadora y la inteligencia artificial.', 'Vas a trabajar más rápido y mejor: documentos, Excel, presentaciones y diseño, todo apoyado con IA.'],
     [/excel basico/, 'Excel es la herramienta que más piden en las ofertas de trabajo.', 'Vas a pasar de lo básico hasta macros y Power Pivot, y vas a automatizar tu trabajo.'],
     [/dactilografia/, 'Escribir rápido y sin errores te ahorra horas cada semana y mejora tu hoja de vida.', 'Vas a dominar el teclado completo y medir tu avance en palabras por minuto.'],
     [/^ ofimatica /, 'Es la base que piden en casi cualquier empleo, y la estudias virtual, desde tu casa.', 'Vas a manejar Word, Excel, PowerPoint, Canva y Google Workspace con total seguridad.'],
@@ -217,9 +231,11 @@
     return r || [null, 'Es un programa práctico, pensado para que apliques lo aprendido desde la primera semana.', 'Vas a terminar con un proyecto real que te sirve como portafolio.'];
   }
   function habilidades(c) {
+    if (c.contenido && c.contenido.length) return '';   // Potosí: su brochure es otro; no se prometen los logros del curso de Sucre
     var d = detalles(c.nombre);
     if (d && d.perfilEgreso) { var h = d.perfilEgreso.replace(/^(Vas a|Tu hijo\/a va a) (poder )?/, ''); return h.charAt(0).toUpperCase() + h.slice(1); }
-    return (c.puntos || []).join('; ');
+    if (d && d.logros && d.logros.length) { var g = d.logros.map(function (x) { return Array.isArray(x) ? x[0] : (x.t || x); }).filter(function (x) { return typeof x === 'string'; }); if (g.length) return g.slice(0, 4).join('; ') + '.'; }
+    return (c.puntos || []).filter(function (x) { return !/\d{1,2}:\d{2}|^(presencial|virtual)\b/i.test(x); }).join('; ');   // el horario no es algo que se logra
   }
 
   // ===================== BÚSQUEDA DE CURSOS =====================
@@ -251,9 +267,13 @@
     [/secretariado/, ['secretariado', 'secretaria']],
     [/administracion/, ['administracion', 'empresas', 'administrador']]
   ];
-  function buscarCursos(t) {
+  function buscarCursos(t) {   // primero en su sede; si ahí no hay, en la otra
+    var mia = buscarEn(t, cursos().filter(deMiSede));
+    return mia.length ? mia : buscarEn(t, cursos());
+  }
+  function buscarEn(t, donde) {
     var mejor = 0, res = [];
-    cursos().forEach(function (c) {
+    donde.forEach(function (c) {
       var nn = normalizar(c.nombre), pts = 0, usadas = {};
       SINONIMOS.forEach(function (s) {
         if (s[0].test(nn)) s[1].forEach(function (k) {
@@ -270,7 +290,7 @@
 
   var INT = {
     inscribir: /inscrib|anotarme|registrarme|quiero (estudiar|entrar|empezar|tomar)|matricularme|reservar|reserva/,
-    whatsapp: /whatsapp|wasap|wsp|asesor|asesora|llamar|telefono|celular|\bnumero\b|hablar con alguien|persona real/,
+    whatsapp: /whatsapp|wasap|wsp|asesor|asesora|llamar|telefono|\bcelular\b|\bnumero\b|hablar con alguien|persona real/,
     precio: /precio|costo|cuanto|cuesta|vale|cuota|mensualidad|pagar|pago|inversion|contado|matricula|descuento/,
     horario: /horario|hora|turno|dias|manana|tarde|noche|sabado/,
     inicio: /inicio|empieza|comienza|empiezan|cuando|fecha/,
@@ -1008,8 +1028,9 @@
       turnos: { semana: [['08:00', '20:00']], sabado: [['08:00', '18:30']] } }
   };
   var URL_INSCRIPCION = 'https://script.google.com/macros/s/AKfycbzvVTtbBcZL9ROmPY4CnPz6J_wIm0cJZbmjr9wdtDhyfYz5Z_FbF3kUq01XORqfQORUJQ/exec?vista=inscripcion';
-  var IMG_QR = CFG.imgQR || 'img/qr-pago.webp';
-  function sedeCCA() { return SEDES_CCA[sedeActual() === 'potosi' ? 'potosi' : 'sucre']; }
+  // Cada sede cobra en su propia cuenta y con su propio QR.
+  function datosPago(c) { return (c ? c.sede || 'sucre' : sedeActual()) === 'potosi' && CFG.imgQRPotosi ? { qr: CFG.imgQRPotosi, cuenta: '9627674021' } : { qr: CFG.imgQR || 'img/qr-pago.webp', cuenta: '9627674012' }; }
+  function sedeCCA(c) { return SEDES_CCA[(c ? c.sede || 'sucre' : sedeActual()) === 'potosi' ? 'potosi' : 'sucre']; }
 
   function inscribir(c) {
     ultimoTema = { tipo: 'inscribir', c: c };
@@ -1023,12 +1044,12 @@
   }
   function pagoQR(c) {
     var f = el('div', 'ficha');
-    var img = el('img'); img.src = IMG_QR; img.onerror = function () { if (img.src.indexOf('img/qr-pago') !== -1) img.src = 'qr-pago.webp'; };   // por si el QR quedó fuera de la carpeta img
+    var pago = datosPago(c), img = el('img'); img.src = pago.qr; img.onerror = function () { if (pago.cuenta === '9627674012' && img.src.indexOf('img/qr-pago') !== -1) img.src = 'qr-pago.webp'; };   // por si el QR quedó fuera de la carpeta img
     img.alt = 'QR de pago del Instituto CCA'; img.width = 509; img.height = 606;
     img.style.cssText = 'display:block;width:auto;height:auto;max-width:min(300px,100%);max-height:46vh;max-height:46dvh;margin:10px auto 8px;border-radius:12px';
     f.appendChild(img);
     if (c && c.precio) f.appendChild(el('div', 'nota', '💰 ' + c.precio));
-    f.appendChild(el('div', 'nota', 'Cuenta BISA 9627674012 · Corporación Cibernética Americana SRL'));
+    f.appendChild(el('div', 'nota', 'Cuenta BISA ' + pago.cuenta + ' · Corporación Cibernética Americana SRL'));
     msgs.appendChild(f); bajar();
     decir('Escanea este QR desde la app de tu banco y paga tu primera cuota o el pago al contado: con la promoción, tu inscripción es gratis. 🎁 Cuando termines, toca «Ya pagué» y llena tus datos para tu inscripción.');
     opciones([
@@ -1037,7 +1058,7 @@
     ]);
   }
   function pagoOficina(c) {
-    var s = sedeCCA();
+    var s = sedeCCA(c);
     decir('¡Perfecto! Te esperamos en nuestra oficina de ' + s.nombre + ': ' + s.dir + '. Horario de atención: ' + s.horario + '. Elige el día y la hora de tu visita y llena tus datos para tenerte listo tu cupo.');
     var f = el('div', 'wa-form');
     if (s.mapa) { var a = el('a', '', '📍 Ver en el mapa'); a.href = s.mapa; a.target = '_blank'; a.rel = 'noopener'; a.style.cssText = 'display:block;margin-bottom:8px;font-weight:700'; f.appendChild(a); }
@@ -1071,13 +1092,13 @@
     msgs.appendChild(f); bajar();
   }
   function abrirInscripcion(c, pago, visita) {
-    var s = sedeActual() === 'potosi' ? 'potosi' : 'sucre';
+    var s = (c ? c.sede || 'sucre' : sedeActual()) === 'potosi' ? 'potosi' : 'sucre';
     var url = 'i/?o=sofia&s=' + (s === 'potosi' ? 'p' : 's') + (c ? '&n=' + encodeURIComponent(c.nombre) : '') + '&a=' + encodeURIComponent(ASESOR.cod) + '&pago=' + pago + (visita ? '&visita=' + encodeURIComponent(visita) : '');
     registrar(datosLead(c, pago === 'qr' ? 'Sofía: pagó con QR y abrió el formulario de inscripción' : 'Sofía: pagará en oficinas, visita ' + visita));
     window.open(url, '_blank', 'noopener');
     decir(pago === 'qr'
       ? 'Te abrí el formulario de inscripción. Llena tus datos y envíalos; al final te aparece el botón para mandar la foto de tu depósito por WhatsApp a ' + nombreAsesor() + '. 📸'
-      : '¡Agendado! Te abrí el formulario: llena tus datos y envíalos. Te esperamos el ' + visita + ' en ' + sedeCCA().dir + '. Trae tu carnet de identidad. 😊');
+      : '¡Agendado! Te abrí el formulario: llena tus datos y envíalos. Te esperamos el ' + visita + ' en ' + sedeCCA(c).dir + '. Trae tu carnet de identidad. 😊');
   }
 
   // WhatsApp directo, sin formulario (pedido del gerente, 16/12/2026)
@@ -1117,7 +1138,7 @@
       ['🎯', 'Por qué estudiarlo', e[1]],
       ['🚀', 'Objetivo', e[2]]
     ];
-    if (detalles(c.nombre) || c.sede !== 'potosi') filas.push(['💪', 'Lo que vas a lograr', habilidades(c)]);
+    if (habilidades(c)) filas.push(['💪', 'Lo que vas a lograr', habilidades(c)]);
     else filas.push(['📍', 'Modalidad', c.modalidad + (c.aula ? ' · ' + c.aula : '')]);
     if (d && d.dirigidoA) filas.push(['👥', 'Ideal para', d.dirigidoA]);
     else if (c.edades) filas.push(['👥', 'Ideal para', c.edades]);
@@ -1235,6 +1256,10 @@
   // ===================== CONTENIDO POR MÓDULOS =====================
   function modulos(c) {
     var d = detalles(c.nombre);
+    if (c.contenido && c.contenido.length) return { etiqueta: /vacacional/i.test(c.nombre) || c.contenido.some(function (m) { return /^proyecto final/i.test(m.t); }) ? 'Parte' : 'Módulo', items: c.contenido.map(function (m) {   // Potosí: contenido del brochure que lee el CRM
+      var temas = m.i.filter(function (x) { return !/^## /.test(x); }).map(function (x) { x = x.split(':')[0]; return x.length > 70 ? x.slice(0, 70).replace(/[,;(][^,;(]*$|\s\S*$/, '').trim().replace(/\s*\([^)]*$/, '') : x; }), txt = temas.slice(0, 4).join(', ');
+      return [m.t, txt + (temas.length > 4 ? ' y más' : '')];
+    }) };
     var lista = (d && d.contenido && d.contenido.length) ? d.contenido : (c.puntos || []);
     var declarados = null;
     if (d && d.ventajas) d.ventajas.forEach(function (v) { var m = /(\d+)\s+m[oó]dulos/i.exec(v); if (m) declarados = +m[1]; });
@@ -1252,7 +1277,7 @@
       decir('La malla curricular completa de ' + titulo(c.nombre) + ' son 30 meses organizados por semestres, con prácticas y certificaciones intermedias en cada año. ' + nombreAsesor() + ' te envía la malla completa por WhatsApp.');
       return opciones([opWhatsApp(c), opInscribir(c), opOferta()]);
     }
-    var M = modulos(c);
+    var M = modulos(c), d0 = detalles(c.nombre);
     var intro = 'Así está organizado ' + titulo(c.nombre) + ', ' + M.etiqueta.toLowerCase() + ' por ' + M.etiqueta.toLowerCase() + ':';
     burbujaBot(intro);
     var f = el('div', 'ficha modulos');
@@ -1266,11 +1291,11 @@
       fila.appendChild(d); f.appendChild(fila);
     });
     var fin = el('div', 'fila'); fin.appendChild(el('i', '', '🏁'));
-    var fd = el('div'); fd.appendChild(el('strong', '', 'Al terminar')); fd.appendChild(el('span', '', habilidades(c)));
+    var fd = el('div'); fd.appendChild(el('strong', '', 'Al terminar')); fd.appendChild(el('span', '', habilidades(c) || enfoque(c)[2]));
     fin.appendChild(fd); f.appendChild(fin);
     msgs.appendChild(f); bajar();
     hablar(intro + ' ' + M.items.map(function (it, i) { return M.etiqueta + ' ' + (i + 1) + ': ' + it[0] + (it[1] ? ', ' + it[1] : '') + '.'; }).join(' ') +
-      ' Al terminar: ' + habilidades(c).replace(/\.?$/, '.') + ' ¿Te reservo un lugar?');
+      ' Al terminar: ' + (habilidades(c) || enfoque(c)[2]).replace(/\.?$/, '.') + ' ¿Te reservo un lugar?');
     setTimeout(function () { opciones(opsCurso(c, true)); }, 250);
   }
   function opModulos(c) { return { t: 'Contenido por módulos', sub: 'Qué verás en cada módulo', ic: '📚', fn: function () { burbujaYo('Contenido por módulos'); pensar(function () { mostrarModulos(c); }); } }; }

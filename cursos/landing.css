@@ -117,6 +117,7 @@ header .btn{min-height:44px;padding:9px 20px;font-size:.95rem}
 .modulos summary{display:grid;grid-template-columns:1fr 24px;gap:16px;align-items:center;min-height:64px;padding:16px 4px;cursor:pointer;list-style:none;font-weight:700;font-size:1.1rem;line-height:1.3;color:var(--cca)}
 .modulos summary::-webkit-details-marker{display:none}
 .contenido .modulos summary span::before{content:"Módulo " counter(mod);display:block;font-weight:500;font-size:.95rem;color:var(--gris)}
+.contenido .modulos.sin-num summary span::before{content:none}
 .modulos summary::after{content:"";width:11px;height:11px;margin:0 auto;border:solid var(--cca);border-width:0 3px 3px 0;rotate:45deg;translate:0 -3px;transition:rotate .2s}
 .modulos details[open]>summary::after{rotate:225deg;translate:0 3px}.modulos summary:hover{background:var(--claro)}
 .temas{padding:2px 4px 26px}.temas h4{margin-top:18px;font-weight:700;line-height:1.35}.temas h4:first-child{margin-top:4px}.temas h5{margin:10px 0 0;font-size:.95rem;font-weight:600;color:var(--gris)}
