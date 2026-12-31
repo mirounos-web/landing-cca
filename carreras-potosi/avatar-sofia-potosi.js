@@ -983,7 +983,7 @@
       turnos: { semana: [['08:00', '20:00']], sabado: [['08:00', '18:30']] } }
   };
   var URL_INSCRIPCION = 'https://script.google.com/macros/s/AKfycbzvVTtbBcZL9ROmPY4CnPz6J_wIm0cJZbmjr9wdtDhyfYz5Z_FbF3kUq01XORqfQORUJQ/exec?vista=inscripcion';
-  var IMG_QR = CFG.imgQR || 'img/qr-pago.webp';
+  var IMG_QR = CFG.imgQR || 'img/qr-pago.jpeg';
   function sedeCCA() { return SEDES_CCA[sedeActual() === 'potosi' ? 'potosi' : 'sucre']; }
 
   function inscribir(c) {
@@ -1007,12 +1007,12 @@
   }
   function pagoQR(c) {
     var f = el('div', 'ficha');
-    var img = el('img'); img.src = IMG_QR; img.onerror = function () { if (img.src.indexOf('img/qr-pago') !== -1) img.src = 'qr-pago.webp'; };   // por si el QR quedó fuera de la carpeta img
-    img.alt = 'QR de pago del Instituto CCA'; img.width = 509; img.height = 606;
+    var img = el('img'); img.src = IMG_QR; img.onerror = function () { if (img.src.indexOf('img/qr-pago') !== -1) img.src = 'qr-pago.jpeg'; };   // por si el QR quedó fuera de la carpeta img
+    img.alt = 'QR de pago del Instituto CCA'; img.width = 1102; img.height = 1428;
     img.style.cssText = 'display:block;width:auto;height:auto;max-width:min(300px,100%);max-height:46vh;max-height:46dvh;margin:10px auto 8px;border-radius:12px';
     f.appendChild(img);
     if (c && c.precio) f.appendChild(el('div', 'nota', '💰 ' + c.precio));
-    f.appendChild(el('div', 'nota', 'Cuenta BISA 9627674012 · Corporación Cibernética Americana SRL'));
+    f.appendChild(el('div', 'nota', 'Cuenta BISA 9627674021 · Corporación Cibernética Americana SRL'));
     msgs.appendChild(f); bajar();
     decir('Escanea este QR desde la app de tu banco y paga tu primera cuota: con la promoción, tu inscripción es gratis. 🎁 Cuando termines, toca «Ya pagué» y llena tus datos para tu inscripción.');
     opciones([
